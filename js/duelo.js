@@ -36,7 +36,7 @@
     veneno: ['190,242,100', '#bef264', 'jato'], barril: ['253,215,170', '#fdba74', 'pedras'], anzol: ['226,232,240', '#e2e8f0', 'desvio'],
     feixe: ['254,215,170', '#fb923c', 'fogo'], canhao: ['207,250,254', '#7dd3fc', 'explosao'], couraca: ['254,240,138', '#fde047', 'raio'],
     manto: ['221,214,254', '#c4b5fd', 'clone'], disparada: ['254,240,138', '#fde047', 'terra'], machado: ['226,232,240', '#e2e8f0', 'desvio'],
-    porquinho: ['251,207,232', '#f9a8d4', 'porco'], vendaval: ['167,243,208', '#a7f3d0', 'vento']
+    porquinho: ['251,207,232', '#f9a8d4', 'porco'], vendaval: ['167,243,208', '#a7f3d0', 'vento'], mardechamas: ['253,186,116', '#fb923c', 'fogo']
   };
   /* Sinais exibidos no placar enquanto os efeitos temporários durarem. */
   const EFEITOS_NO_PLACAR = { reflexo: '🪞 reflexo', grito: '📣 enfurecido', couraca: '🛡️ couraça', manto: '🫥 invisível', porquinho: '🐷 porquinho', lento: '🧪 lento' };
@@ -841,8 +841,10 @@
       /* Os meteoros do Touro de Magma deixam o chão em brasa. */
       if (g.final && a.estourou) efeitos.chamas(a.mira.x, a.mira.y, g.raio * 0.8 * porte, sumindo, tempo, a.n);
     }
-    else if (a.tipo === 'turbilhao') {
+    else if (visual(a.tipo) === 'turbilhao') {
       const p = preso ? alvo : a.mira;
+      /* O especial do Boitatá deixa toda a área em chamas. */
+      if (g.final && a.estourou) efeitos.chamas(a.mira.x, a.mira.y, g.raio * porte, sumindo, tempo, a.n);
       if (!a.estourou) efeitos.chamas(a.mira.x, a.mira.y, g.raio * 0.6 * porte, a.t / g.atraso, tempo, a.n);
       else efeitos.turbilhao(p.x, p.y, g.raio * 0.85 * porte, preso ? sumindo : Math.min(sumindo, 1 - idade / 0.9), tempo, a.n);
     } else if (a.tipo === 'esfera') {

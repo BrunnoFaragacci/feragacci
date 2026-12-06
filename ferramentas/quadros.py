@@ -44,6 +44,8 @@ VIDEOS = {
     'galcao': {'arquivo': 'galcao.mkv', 'andar': (2.4, 9.4), 'golpe': (9.6, 11.2), 'chave': 'rosa', 'aparar': False, 'por_altura': True},
     # Harpia (Google Flow): o bater de asas do vídeo perde os braços, por isso o movimento é a pose parada.
     'harpia': {'arquivo': 'gaviao-real-2.mp4', 'andar': (0.0, 1.9), 'golpe': [(3.95, 4.75), (5.55, 5.9)], 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
+    # Boitatá (Google Flow): ondula no lugar e, no golpe, sopra fogo.
+    'boitata': {'arquivo': 'boitata.mp4', 'andar': (0.0, 4.7), 'golpe': (4.85, 6.0), 'parado': 0.0, 'chave': 'rosa', 'aparar': False, 'corpo': 168, **FLUIDO},
     # Fazenda: o segundo trecho é a ação (ciscar, pastar, plantar), mostrada por inteiro.
     'galinha': {'arquivo': 'galinha.mp4', 'andar': (0.4, 6.5), 'golpe': (7.4, 9.0), **FAZENDA},
     'vaca': {'arquivo': 'vaca.mp4', 'andar': (0.4, 6.4), 'golpe': (7.0, 9.9), **FAZENDA},

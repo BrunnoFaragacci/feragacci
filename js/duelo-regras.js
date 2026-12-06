@@ -21,8 +21,9 @@
     falcao: { vida: 360, golpe: 17, ritmo: 0.9, vel: 225, voa: true },
     touro: { vida: 435, golpe: 18, ritmo: 1.15, vel: 150 },
     cao: { vida: 380, golpe: 17, ritmo: 0.9, vel: 200 },
-    /* Luta somente nos duelos: não ataca fazendas. */
-    harpia: { vida: 385, golpe: 17.2, ritmo: 0.95, vel: 205, voa: true }
+    /* Lutam somente nos duelos: não atacam fazendas. */
+    harpia: { vida: 385, golpe: 17.2, ritmo: 0.95, vel: 205, voa: true },
+    boitata: { vida: 390, golpe: 17.3, ritmo: 1, vel: 190, voa: true }
   };
   /* ---------- Fusão (em teste) ---------- */
   /* Dois Feramons no nível máximo formam um terceiro, usado somente no combate livre: nada é gasto. Os
@@ -146,7 +147,9 @@
     matilha: { nome: 'Matilha sombria', icone: '🌑', forma: 'orbes', final: true, como: 'orbes', custo: 0, carga: 0.8, trava: 0.4, recuo: 1, duracao: 1.2, forca: 6, quantos: 8, velocidade: 900,
       atordoa: 0.25, resumo: 'Oito sombras perseguem o rival, uma após a outra.' },
     vendaval: { nome: 'Vendaval', icone: '🌬️', forma: 'area', final: true, como: 'tornado', custo: 0, carga: 0.8, trava: 0.45, recuo: 0.6, duracao: 2.4, forca: 5.8, raio: 200, atraso: 0.5,
-      puxa: true, redondo: true, prende: { tipo: 'vento', dura: 1.8, partes: 5, intervalo: 0.35 }, resumo: 'Um ciclone enorme arrasta o rival e o fere enquanto o segura.' }
+      puxa: true, redondo: true, prende: { tipo: 'vento', dura: 1.8, partes: 5, intervalo: 0.35 }, resumo: 'Um ciclone enorme arrasta o rival e o fere enquanto o segura.' },
+    mardechamas: { nome: 'Mar de chamas', icone: '🔥', forma: 'area', final: true, como: 'turbilhao', custo: 0, carga: 0.8, trava: 0.45, recuo: 0.6, duracao: 2.6, forca: 5.8, raio: 190, atraso: 0.5,
+      redondo: true, prende: { tipo: 'giro', dura: 2, partes: 5, intervalo: 0.38 }, resumo: 'O chão se incendeia em uma área enorme e as chamas prendem o rival.' }
   };
   /* ---------- Elementos ---------- */
   /* Cada elemento vence um outro, em ciclo: Água > Fogo > Sombra > Terra > Raio > Água. Os golpes neutros
@@ -162,10 +165,10 @@
   /* Dano do golpe contra o elemento que ele vence e contra o elemento que o vence. */
   const AFINIDADE = { forte: 1.25, fraco: 0.8 };
   /* O elemento (ou os elementos) de cada Feramon. O boneco de treino não tem. */
-  const ELEMENTO_DE = { galo: ['fogo'], cabra: ['agua'], falcao: ['raio'], touro: ['terra'], cao: ['sombra'], harpia: ['neutro'], galcao: ['fogo', 'raio'] };
+  const ELEMENTO_DE = { galo: ['fogo'], cabra: ['agua'], falcao: ['raio'], touro: ['terra'], cao: ['sombra'], harpia: ['neutro'], boitata: ['fogo'], galcao: ['fogo', 'raio'] };
   const GOLPES_POR_ELEMENTO = {
     agua: ['agua', 'gelo', 'redemoinho', 'espirito', 'anzol', 'nevasca'],
-    fogo: ['fogo', 'lancachamas', 'turbilhao', 'feixe', 'sopro'],
+    fogo: ['fogo', 'lancachamas', 'turbilhao', 'feixe', 'sopro', 'mardechamas'],
     raio: ['descarga', 'raio', 'couraca', 'trovoada'],
     terra: ['pedras', 'rolamento', 'escavar', 'salto', 'tempestade', 'tronco', 'meteoros'],
     sombra: ['clones', 'orbes', 'drenar', 'esfera', 'psiquico', 'telecinese', 'veneno', 'manto', 'porquinho', 'matilha'],
@@ -188,7 +191,8 @@
     falcao: ['redemoinho', 'raio', 'orbes'],
     touro: ['rolamento', 'salto', 'descarga'],
     cao: ['escavar', 'drenar', 'esfera'],
-    harpia: ['tornado', 'investida', 'flechas']
+    harpia: ['tornado', 'investida', 'flechas'],
+    boitata: ['lancachamas', 'turbilhao', 'feixe']
   };
   /* A transformação de cada animal e o especial que ela libera, uma vez por luta. */
   const TRANSFORMACOES = {
@@ -197,7 +201,8 @@
     falcao: { nome: 'Falcão Trovão', especial: 'trovoada', cor: '250,204,21' },
     touro: { nome: 'Touro de Magma', especial: 'meteoros', cor: '239,68,68' },
     cao: { nome: 'Lobo Sombrio', especial: 'matilha', cor: '168,85,247' },
-    harpia: { nome: 'Harpia do Vendaval', especial: 'vendaval', cor: '52,211,153' }
+    harpia: { nome: 'Harpia do Vendaval', especial: 'vendaval', cor: '52,211,153' },
+    boitata: { nome: 'Boitatá Ancestral', especial: 'mardechamas', cor: '248,113,113' }
   };
   /* Combinações entre os golpes: o que o alvo precisa estar sofrendo para o golpe render mais. */
   const SUPER = { quando: 'molhado', vezes: 1.5, nome: 'Eletrocutou!' };

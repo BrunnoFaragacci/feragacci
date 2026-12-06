@@ -16,6 +16,7 @@
     cabra: 'Resistente e firme. Nas batalhas entre fazendas, é especialista em derrubar cercas.',
     falcao: 'O mais rápido, e voa. Em compensação, tem pouca vida.',
     harpia: 'Guerreira alada de elemento neutro, sem vantagem nem fraqueza. Voa e domina o vento.',
+    boitata: 'A serpente de fogo do folclore brasileiro. Flutua e ataca com chamas.',
     touro: 'O mais forte e resistente, porém o mais lento.',
     cao: 'Ágil. É o guardião da fazenda e a mordida dele protege contra os ataques.',
     galinha: 'Come trigo e põe ovos. É o primeiro animal de produção da fazenda.',
@@ -24,7 +25,7 @@
     abelha: 'A colmeia usa girassóis e produz mel, o produto de animal mais valioso.'
   };
   /* Papel nas batalhas entre fazendas. */
-  const PAPEIS = { galo: 'ataca fazendas rivais', cabra: 'derruba cercas', falcao: 'voa sobre as cercas', touro: 'investe contra as defesas', cao: 'defende a sua fazenda', harpia: 'ainda não participa' };
+  const PAPEIS = { galo: 'ataca fazendas rivais', cabra: 'derruba cercas', falcao: 'voa sobre as cercas', touro: 'investe contra as defesas', cao: 'defende a sua fazenda', harpia: 'ainda não participa', boitata: 'ainda não participa' };
   /* Botão que demonstra o golpe com um Feramon da coleção: de preferência, um que já o conhece. */
   function botaoDeVer(golpe, preferido) {
     const meus = Object.keys(D.NATURAIS).filter((id) => F.temBicho(BL.estado, id));

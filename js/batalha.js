@@ -175,7 +175,7 @@
   const vida = (largura, y) => '<g class="bt-vida" hidden><rect class="trilho" x="' + -largura / 2 + '" y="' + y + '" width="' + largura + '" height="5" rx="2.5"/><rect class="avanco" x="' + -largura / 2 + '" y="' + y + '" width="' + largura + '" height="5" rx="2.5"/></g>';
   const SVG = 'http://www.w3.org/2000/svg';
   /* Sprites dos animais de ataque (imagens/), voltados para a direita. Valor: altura no campo. */
-  const ALTURA = { galo: 56, cabra: 62, falcao: 70, touro: 80, cao: 62, harpia: 74, galcao: 78 };
+  const ALTURA = { galo: 56, cabra: 62, falcao: 70, touro: 80, cao: 62, harpia: 74, boitata: 72, galcao: 78 };
   /* As fusões e os Feramons que não atacam fazendas (js/duelo-regras.js) valem os atributos do duelo. */
   const voa = (tipo) => !!((B.TROPAS[tipo] || window.Duelo.FICHAS_DE_FUSAO[tipo] || window.Duelo.LUTADORES[tipo] || {}).voa);
   /* A aparência do animal depende do nível. O cão usa poses; os demais, animação quadro a quadro. */
