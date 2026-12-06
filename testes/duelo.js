@@ -71,7 +71,7 @@ assert(!D.especial(d, 0, 'gelo') && !D.desviar(d, 0), 'Quem carrega não repete 
 const ATAQUES = TODOS.filter((g) => G[g].forma !== 'apoio');
 const FINAIS = Object.keys(D.TRANSFORMACOES).map((id) => D.TRANSFORMACOES[id].especial);
 assert.strictEqual(TODOS.length, 36);
-assert.strictEqual(new Set(FINAIS).size, 7);
+assert.strictEqual(new Set(FINAIS).size, 11);
 FINAIS.forEach((g) => assert(G[g].final && !TODOS.includes(g), g));
 /* Os golpes em volta exigem o rival por perto. */
 const aproximar = (b, g) => { if (G[g].forma === 'volta') b.ele.x = b.eu.x + 150; };
@@ -345,7 +345,7 @@ const contra = D.criar('galo', 1, 'touro', 1, semente(8), [], 'animal');
 passar(contra, 120, () => dentroDoCampo(contra));
 assert(!contra.fim && contra.lutadores.every((x) => x.vida > 0));
 
-const COM_ESPECIAIS = TODOS.concat('transformacao', 'trovoada', 'vendaval', 'mardechamas');
+const COM_ESPECIAIS = TODOS.concat('transformacao', 'trovoada', 'vendaval', 'mardechamas', 'bote', 'trombadagua', 'pancada', 'laminagiratoria');
 /* Cada golpe resiste a ser usado em sequência, em qualquer posição e com cópias. */
 for (let s = 1; s <= 60; s++) {
   const caos = D.criar('falcao', 3, 'touro', 3, semente(s), [], 'animal');

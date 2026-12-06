@@ -46,6 +46,11 @@ VIDEOS = {
     'harpia': {'arquivo': 'gaviao-real-2.mp4', 'andar': (0.0, 1.9), 'golpe': [(3.95, 4.75), (5.55, 5.9)], 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
     # Boitatá (Google Flow): ondula no lugar e, no golpe, sopra fogo.
     'boitata': {'arquivo': 'boitata.mp4', 'andar': (0.0, 4.7), 'golpe': (4.85, 6.0), 'parado': 0.0, 'chave': 'rosa', 'aparar': False, 'corpo': 168, **FLUIDO},
+    # Google Flow: o golpe junta trechos que saltam o risco da garra, o clarão na borda e o rastro rosado da espada.
+    'onca': {'arquivo': 'onca.mp4', 'andar': (0.0, 4.0), 'golpe': [(4.5, 4.95), (5.07, 5.6)], 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
+    'jacare': {'arquivo': 'jacare.mp4', 'andar': (0.0, 4.0), 'golpe': (4.35, 5.45), 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
+    'mico': {'arquivo': 'mico.mp4', 'andar': (2.7, 3.95), 'golpe': [(4.2, 4.75), (5.4, 5.65)], 'parado': 3.73, 'chave': 'rosa', 'aparar': False, **FLUIDO},
+    'guara': {'arquivo': 'lobo-guara.mp4', 'andar': (0.0, 4.0), 'golpe': [(4.55, 5.12), (5.33, 5.8)], 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
     # Fazenda: o segundo trecho é a ação (ciscar, pastar, plantar), mostrada por inteiro.
     'galinha': {'arquivo': 'galinha.mp4', 'andar': (0.4, 6.5), 'golpe': (7.4, 9.0), **FAZENDA},
     'vaca': {'arquivo': 'vaca.mp4', 'andar': (0.4, 6.4), 'golpe': (7.0, 9.9), **FAZENDA},

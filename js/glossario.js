@@ -17,6 +17,10 @@
     falcao: 'O mais rápido, e voa. Em compensação, tem pouca vida.',
     harpia: 'Guerreira alada de elemento neutro, sem vantagem nem fraqueza. Voa e domina o vento.',
     boitata: 'A serpente de fogo do folclore brasileiro. Flutua e ataca com chamas.',
+    onca: 'Caçadora das sombras: desaparece de vista e recupera vida com os golpes.',
+    jacare: 'Grande e resistente, domina a água. É lento, porém aguenta muito.',
+    mico: 'Pequeno, veloz e elétrico. Tem pouca vida e confunde o rival com clones.',
+    guara: 'Combate de perto e de longe, sem vantagem nem fraqueza de elemento.',
     touro: 'O mais forte e resistente, porém o mais lento.',
     cao: 'Ágil. É o guardião da fazenda e a mordida dele protege contra os ataques.',
     galinha: 'Come trigo e põe ovos. É o primeiro animal de produção da fazenda.',
@@ -25,7 +29,7 @@
     abelha: 'A colmeia usa girassóis e produz mel, o produto de animal mais valioso.'
   };
   /* Papel nas batalhas entre fazendas. */
-  const PAPEIS = { galo: 'ataca fazendas rivais', cabra: 'derruba cercas', falcao: 'voa sobre as cercas', touro: 'investe contra as defesas', cao: 'defende a sua fazenda', harpia: 'ainda não participa', boitata: 'ainda não participa' };
+  const PAPEIS = { galo: 'ataca fazendas rivais', cabra: 'derruba cercas', falcao: 'voa sobre as cercas', touro: 'investe contra as defesas', cao: 'defende a sua fazenda', harpia: 'ainda não participa', boitata: 'ainda não participa', onca: 'ainda não participa', jacare: 'ainda não participa', mico: 'ainda não participa', guara: 'ainda não participa' };
   /* Botão que demonstra o golpe com um Feramon da coleção: de preferência, um que já o conhece. */
   function botaoDeVer(golpe, preferido) {
     const meus = Object.keys(D.NATURAIS).filter((id) => F.temBicho(BL.estado, id));

@@ -23,7 +23,11 @@
     cao: { vida: 380, golpe: 17, ritmo: 0.9, vel: 200 },
     /* Lutam somente nos duelos: não atacam fazendas. */
     harpia: { vida: 385, golpe: 17.2, ritmo: 0.95, vel: 205, voa: true },
-    boitata: { vida: 390, golpe: 17.3, ritmo: 1, vel: 190, voa: true }
+    boitata: { vida: 390, golpe: 17.3, ritmo: 1, vel: 190, voa: true },
+    onca: { vida: 375, golpe: 16.4, ritmo: 0.9, vel: 205 },
+    jacare: { vida: 420, golpe: 17.4, ritmo: 1.05, vel: 165 },
+    mico: { vida: 365, golpe: 16.4, ritmo: 0.85, vel: 220 },
+    guara: { vida: 372, golpe: 16.8, ritmo: 0.95, vel: 205 }
   };
   /* ---------- Fusão (em teste) ---------- */
   /* Dois Feramons no nível máximo formam um terceiro, usado somente no combate livre: nada é gasto. Os
@@ -149,7 +153,15 @@
     vendaval: { nome: 'Vendaval', icone: '🌬️', forma: 'area', final: true, como: 'tornado', custo: 0, carga: 0.8, trava: 0.45, recuo: 0.6, duracao: 2.4, forca: 5.8, raio: 200, atraso: 0.5,
       puxa: true, redondo: true, prende: { tipo: 'vento', dura: 1.8, partes: 5, intervalo: 0.35 }, resumo: 'Um ciclone enorme arrasta o rival e o fere enquanto o segura.' },
     mardechamas: { nome: 'Mar de chamas', icone: '🔥', forma: 'area', final: true, como: 'turbilhao', custo: 0, carga: 0.8, trava: 0.45, recuo: 0.6, duracao: 2.6, forca: 5.8, raio: 190, atraso: 0.5,
-      redondo: true, prende: { tipo: 'giro', dura: 2, partes: 5, intervalo: 0.38 }, resumo: 'O chão se incendeia em uma área enorme e as chamas prendem o rival.' }
+      redondo: true, prende: { tipo: 'giro', dura: 2, partes: 5, intervalo: 0.38 }, resumo: 'O chão se incendeia em uma área enorme e as chamas prendem o rival.' },
+    bote: { nome: 'Bote das sombras', icone: '🌑', forma: 'corpo', final: true, como: 'salto', custo: 0, carga: 0.8, trava: 0.45, recuo: 0.8, duracao: 1.1, forca: 5.8, raio: 140, percurso: 0.8, oculto: true,
+      atordoa: 1, quebra: true, resumo: 'Salta sem poder ser atingida e cai sobre o rival com um impacto enorme.' },
+    trombadagua: { nome: 'Tromba-d’água', icone: '💧', forma: 'jato', final: true, como: 'agua', custo: 0, carga: 0.85, trava: 0.5, recuo: 0.9, duracao: 0.9, forca: 5.8, largura: 95, velocidade: 2400,
+      partes: 6, atordoa: 0.9, empurrao: 190, molha: true, resumo: 'Uma coluna de água muito larga arrasta o rival e o deixa molhado.' },
+    pancada: { nome: 'Pancada elétrica', icone: '⚡', forma: 'volta', final: true, como: 'descarga', custo: 0, carga: 0.8, trava: 0.4, recuo: 0.5, duracao: 0.9, forca: 5.6, raio: 300, abre: 0.24,
+      atordoa: 1.2, empurrao: 90, resumo: 'Uma descarga de grande alcance atordoa quem estiver ao redor.' },
+    laminagiratoria: { nome: 'Lâmina giratória', icone: '🪓', forma: 'bumerangue', final: true, como: 'machado', custo: 0, carga: 0.75, trava: 0.4, recuo: 0.6, duracao: 1.4, forca: 5.8, largura: 100, alem: 190,
+      ondas: 2, atordoa: 0.5, quebra: true, resumo: 'Arremessa uma lâmina enorme que acerta o rival na ida e na volta.' }
   };
   /* ---------- Elementos ---------- */
   /* Cada elemento vence um outro, em ciclo: Água > Fogo > Sombra > Terra > Raio > Água. Os golpes neutros
@@ -165,14 +177,14 @@
   /* Dano do golpe contra o elemento que ele vence e contra o elemento que o vence. */
   const AFINIDADE = { forte: 1.25, fraco: 0.8 };
   /* O elemento (ou os elementos) de cada Feramon. O boneco de treino não tem. */
-  const ELEMENTO_DE = { galo: ['fogo'], cabra: ['agua'], falcao: ['raio'], touro: ['terra'], cao: ['sombra'], harpia: ['neutro'], boitata: ['fogo'], galcao: ['fogo', 'raio'] };
+  const ELEMENTO_DE = { galo: ['fogo'], cabra: ['agua'], falcao: ['raio'], touro: ['terra'], cao: ['sombra'], harpia: ['neutro'], boitata: ['fogo'], onca: ['sombra'], jacare: ['agua'], mico: ['raio'], guara: ['neutro'], galcao: ['fogo', 'raio'] };
   const GOLPES_POR_ELEMENTO = {
-    agua: ['agua', 'gelo', 'redemoinho', 'espirito', 'anzol', 'nevasca'],
+    agua: ['agua', 'gelo', 'redemoinho', 'espirito', 'anzol', 'nevasca', 'trombadagua'],
     fogo: ['fogo', 'lancachamas', 'turbilhao', 'feixe', 'sopro', 'mardechamas'],
-    raio: ['descarga', 'raio', 'couraca', 'trovoada'],
+    raio: ['descarga', 'raio', 'couraca', 'trovoada', 'pancada'],
     terra: ['pedras', 'rolamento', 'escavar', 'salto', 'tempestade', 'tronco', 'meteoros'],
-    sombra: ['clones', 'orbes', 'drenar', 'esfera', 'psiquico', 'telecinese', 'veneno', 'manto', 'porquinho', 'matilha'],
-    neutro: ['investida', 'grito', 'tornado', 'reflexo', 'flechas', 'barril', 'canhao', 'disparada', 'machado', 'transformacao', 'vendaval']
+    sombra: ['clones', 'orbes', 'drenar', 'esfera', 'psiquico', 'telecinese', 'veneno', 'manto', 'porquinho', 'matilha', 'bote'],
+    neutro: ['investida', 'grito', 'tornado', 'reflexo', 'flechas', 'barril', 'canhao', 'disparada', 'machado', 'transformacao', 'vendaval', 'laminagiratoria']
   };
   Object.keys(GOLPES_POR_ELEMENTO).forEach((el) => GOLPES_POR_ELEMENTO[el].forEach((g) => { GOLPES_ESPECIAIS[g].el = el; }));
   const elementosDe = (id) => ELEMENTO_DE[id] || [];
@@ -192,7 +204,11 @@
     touro: ['rolamento', 'salto', 'descarga'],
     cao: ['escavar', 'drenar', 'esfera'],
     harpia: ['tornado', 'investida', 'flechas'],
-    boitata: ['lancachamas', 'turbilhao', 'feixe']
+    boitata: ['lancachamas', 'turbilhao', 'feixe'],
+    onca: ['investida', 'manto', 'drenar'],
+    jacare: ['agua', 'redemoinho', 'disparada'],
+    mico: ['raio', 'descarga', 'clones'],
+    guara: ['disparada', 'machado', 'reflexo']
   };
   /* A transformação de cada animal e o especial que ela libera, uma vez por luta. */
   const TRANSFORMACOES = {
@@ -202,7 +218,11 @@
     touro: { nome: 'Touro de Magma', especial: 'meteoros', cor: '239,68,68' },
     cao: { nome: 'Lobo Sombrio', especial: 'matilha', cor: '168,85,247' },
     harpia: { nome: 'Harpia do Vendaval', especial: 'vendaval', cor: '52,211,153' },
-    boitata: { nome: 'Boitatá Ancestral', especial: 'mardechamas', cor: '248,113,113' }
+    boitata: { nome: 'Boitatá Ancestral', especial: 'mardechamas', cor: '248,113,113' },
+    onca: { nome: 'Onça da Lua Nova', especial: 'bote', cor: '129,140,248' },
+    jacare: { nome: 'Jacaré Colosso', especial: 'trombadagua', cor: '45,212,191' },
+    mico: { nome: 'Mico Relâmpago', especial: 'pancada', cor: '250,204,21' },
+    guara: { nome: 'Guará Rubro', especial: 'laminagiratoria', cor: '244,63,94' }
   };
   /* Combinações entre os golpes: o que o alvo precisa estar sofrendo para o golpe render mais. */
   const SUPER = { quando: 'molhado', vezes: 1.5, nome: 'Eletrocutou!' };
@@ -212,8 +232,8 @@
   const REFORCADO = { quando: 'molhado', vezes: 1.5, nome: 'Congelamento reforçado!' };
   const COMBOS = {
     gelo: REFORCADO, nevasca: REFORCADO,
-    raio: SUPER, descarga: SUPER, trovoada: SUPER,
-    pedras: QUEBROU, salto: QUEBROU, rolamento: QUEBROU, tronco: QUEBROU, disparada: QUEBROU, machado: QUEBROU,
+    raio: SUPER, descarga: SUPER, trovoada: SUPER, pancada: SUPER,
+    pedras: QUEBROU, salto: QUEBROU, rolamento: QUEBROU, tronco: QUEBROU, disparada: QUEBROU, machado: QUEBROU, bote: QUEBROU, laminagiratoria: QUEBROU,
     fogo: CHOQUE_TERMICO, lancachamas: CHOQUE_TERMICO, sopro: CHOQUE_TERMICO,
     psiquico: CRITICO, tempestade: CRITICO, meteoros: CRITICO, orbes: CRITICO, matilha: CRITICO
   };
@@ -548,7 +568,7 @@
           /* Contra um jato, o animal do jogo às vezes responde com o seu. */
           const jato = g.forma === 'jato' && outro.golpes.find((x) => forma(x) === 'jato' && !impedimento(d, 1 - i, x));
           const espelho = REFLETIVEIS.includes(g.forma) && outro.golpes.includes('reflexo') && !impedimento(d, 1 - i, 'reflexo');
-          if (espelho && d.sorteio() < outro.ia.confronto) especial(d, 1 - i, 'reflexo');
+          if (espelho && d.sorteio() < outro.ia.confronto / 2) especial(d, 1 - i, 'reflexo');
           else if (jato && d.sorteio() < outro.ia.confronto) especial(d, 1 - i, jato);
           else if (d.sorteio() < outro.ia.esquiva) outro.reacao = 0.1 + d.sorteio() * 0.3;
         }
@@ -1016,7 +1036,8 @@
       if (f.proximo !== ultimo) { f.proximo = ultimo; f.paciencia = 0; }
     } else if (combo) f.proximo = combo;
     else if (!f.proximo || ativo(f.proximo) || GOLPES_ESPECIAIS[f.proximo].final) {
-      const ataques = f.golpes.filter((g) => forma(g) !== 'apoio'), apoios = f.golpes.filter((g) => forma(g) === 'apoio' && !ativo(g));
+      /* O Reflexo fica guardado para devolver um golpe; não é usado à toa. */
+      const ataques = f.golpes.filter((g) => forma(g) !== 'apoio'), apoios = f.golpes.filter((g) => forma(g) === 'apoio' && g !== 'reflexo' && !ativo(g));
       f.proximo = escolher(d, apoios.length && d.sorteio() < 0.5 ? apoios : ataques);
       f.paciencia = 0;
     }

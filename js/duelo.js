@@ -36,7 +36,8 @@
     veneno: ['190,242,100', '#bef264', 'jato'], barril: ['253,215,170', '#fdba74', 'pedras'], anzol: ['226,232,240', '#e2e8f0', 'desvio'],
     feixe: ['254,215,170', '#fb923c', 'fogo'], canhao: ['207,250,254', '#7dd3fc', 'explosao'], couraca: ['254,240,138', '#fde047', 'raio'],
     manto: ['221,214,254', '#c4b5fd', 'clone'], disparada: ['254,240,138', '#fde047', 'terra'], machado: ['226,232,240', '#e2e8f0', 'desvio'],
-    porquinho: ['251,207,232', '#f9a8d4', 'porco'], vendaval: ['167,243,208', '#a7f3d0', 'vento'], mardechamas: ['253,186,116', '#fb923c', 'fogo']
+    porquinho: ['251,207,232', '#f9a8d4', 'porco'], vendaval: ['167,243,208', '#a7f3d0', 'vento'], mardechamas: ['253,186,116', '#fb923c', 'fogo'],
+    bote: ['199,210,254', '#a5b4fc', 'desvio'], trombadagua: ['125,211,252', '#7dd3fc', 'jato'], pancada: ['254,240,138', '#fde047', 'raio'], laminagiratoria: ['254,205,211', '#fda4af', 'desvio']
   };
   /* Sinais exibidos no placar enquanto os efeitos temporários durarem. */
   const EFEITOS_NO_PLACAR = { reflexo: '🪞 reflexo', grito: '📣 enfurecido', couraca: '🛡️ couraça', manto: '🫥 invisível', porquinho: '🐷 porquinho', lento: '🧪 lento' };
@@ -48,7 +49,7 @@
     '<circle cx="40" cy="-60" r="29" fill="#fbcfe8"/><ellipse cx="58" cy="-52" rx="15" ry="12" fill="#f472b6"/></g>' +
     '<g fill="#500724"><circle cx="34" cy="-70" r="4"/><circle cx="52" cy="-72" r="4"/><circle cx="53" cy="-52" r="2.6"/><circle cx="64" cy="-52" r="2.6"/></g></g>';
   /* Nomes femininos, para dizer "dupla" ou "duplo" quando as cópias repetem o golpe. */
-  const FEMININOS = ['fogo', 'gelo', 'pedras', 'descarga', 'escavar', 'orbes', 'esfera', 'telecinese', 'tempestade', 'nevasca', 'trovoada', 'meteoros', 'matilha', 'flechas', 'veneno', 'disparada', 'porquinho'];
+  const FEMININOS = ['fogo', 'gelo', 'pedras', 'descarga', 'escavar', 'orbes', 'esfera', 'telecinese', 'tempestade', 'nevasca', 'trovoada', 'meteoros', 'matilha', 'flechas', 'veneno', 'disparada', 'porquinho', 'trombadagua', 'pancada', 'laminagiratoria'];
   /* Golpes que arremessam o alvo. */
   const ARREMESSAM = ['pedras', 'salto', 'escavar', 'tempestade'];
   const forma = (tipo) => G[tipo].forma;
@@ -381,7 +382,7 @@
   /* Quanto o animal está acima do chão: saltando, preso em uma esfera ou erguido pela mente. */
   function elevacao(f) {
     const m = f.manobra;
-    if (m && m.tipo === 'salto') return Math.sin(Math.PI * Math.min(1, m.t / G.salto.percurso)) * 250;
+    if (m && visual(m.tipo) === 'salto') return Math.sin(Math.PI * Math.min(1, m.t / G[m.tipo].percurso)) * 250;
     if (f.estado !== 'preso') return 0;
     if (f.preso === 'mao') return 150 * suave(f.t / 0.7);
     return f.preso === 'esfera' ? 80 * suave(f.t / 0.5) + (calmo.matches ? 0 : Math.sin(f.t * 4) * 7) : 0;
@@ -430,7 +431,7 @@
         efeitos.linhas(o.x, o.y, ESTILO[e.golpe][0]);
         efeitos.tremer(g.final ? 16 : 7);
         if (g.final) efeitos.piscar(0.6);
-        if (['pedras', 'escavar', 'salto', 'rolamento'].includes(e.golpe)) efeitos.vapor(f.x, f.y, 6, 50, '214,190,150');
+        if (['pedras', 'escavar', 'salto', 'rolamento'].includes(visual(e.golpe))) efeitos.vapor(f.x, f.y, 6, 50, '214,190,150');
         if (doRival) { if (g.final) gritar(g.nome + '!', 1.2, 'perigo'); return; }
         if (e.copias) gritar(g.nome + ' ' + (e.copias > 1 ? 'tripl' : 'dupl') + (FEMININOS.includes(e.golpe) ? 'a' : 'o') + '!', 1.4, 'combo');
         else gritar(g.nome + '!', g.final ? 1.3 : 0.9, g.final ? 'combo' : '');
@@ -532,7 +533,7 @@
         } else efeitos.anel(e.x, e.y, G[e.golpe].raio * 1.3, ESTILO[e.golpe][0], 0.5);
       } else if (e.tipo === 'queda') {
         efeitos.estouroDePedras(e.x, e.y);
-        if (e.golpe === 'salto') efeitos.anel(e.x, e.y, 200, '255,255,255', 0.55);
+        if (visual(e.golpe) === 'salto') efeitos.anel(e.x, e.y, 200, '255,255,255', 0.55);
         BL.som('queda');
       } else if (e.tipo === 'reposto') {
         const o = corpo(f);
@@ -562,7 +563,7 @@
           soma.v += Number(e.valor) || 0;
           soma.t = duelo.tempo;
           efeitos.numero(o.x, o.y - 52, '-' + soma.v, true, 'especial' + e.em, golpe && ESTILO[golpe][1]);
-          if (golpe === 'agua') efeitos.gotas(o.x, o.y, 8, 300);
+          if (golpe && visual(golpe) === 'agua') efeitos.gotas(o.x, o.y, 8, 300);
           efeitos.tremer(6);
         } else {
           efeitos.numero(o.x, o.y - 40, '-' + (Number(e.valor) || 0), false, null, e.af > 0 ? '#fde047' : e.af < 0 ? '#cbd5e1' : undefined);
@@ -627,7 +628,7 @@
       const k = Math.min(1, m.t / G[m.tipo].percurso), arco = Math.sin(Math.PI * k);
       if (m.tipo === 'investida' || m.tipo === 'disparada') { ex = 1.3; ey = 0.82; giro = lado * 9; }
       else if (m.tipo === 'rolamento') { roda = calmo.matches ? 0 : lado * k * 1080; ex = ey = 0.82; }
-      else if (m.tipo === 'salto') { dy = -250 * arco; giro = lado * (k * 50 - 15); }
+      else if (visual(m.tipo) === 'salto') { dy = -250 * arco; giro = lado * (k * 50 - 15); }
       else { oculto = k > 0.12 && k < 0.95; dy = k <= 0.12 ? k / 0.12 * 34 : 0; ey = k <= 0.12 ? 1 - k * 3 : 1; }
     } else if (f.estado === 'golpe' && fluida(g)) {
       const [, avanco, alto, tombo, largo, esticado] = investida(Math.min(1, f.t / D.GOLPE.duracao));
@@ -647,7 +648,7 @@
       /* Redemoinho: o animal gira; descarga: treme. */
       else if (visual(f.especial) === 'redemoinho') { ex = calmo.matches ? 1 : Math.cos(f.t * 22); dy = -20 * k; }
       else if (tipo === 'area' || tipo === 'nuvem') { dy = -24 * k; ey = 1 + 0.1 * k; giro = -lado * 8 * k; }
-      else if (f.especial === 'descarga') { dx = calmo.matches ? 0 : Math.sin(tempo * 90) * 6; ex = ey = 1 + 0.1 * k; }
+      else if (visual(f.especial) === 'descarga') { dx = calmo.matches ? 0 : Math.sin(tempo * 90) * 6; ex = ey = 1 + 0.1 * k; }
     } else if (f.estado === 'preso') {
       dy = -elevacao(f);
       if (!calmo.matches) { giro = Math.sin(tempo * (f.preso === 'giro' ? 20 : 8)) * (f.preso === 'mao' ? 20 : 12); dx = Math.sin(tempo * 31) * 3; }
@@ -758,7 +759,7 @@
       const k = Math.min(1, ao / u.n), altura = alturaDoCorpo(origem) * (1 - k) + alturaDoCorpo(alvo) * k;
       efeitos.anzol(de, { x: a.origem.x + u.x * ao, y: a.origem.y + u.y * ao - altura }, forca(0.02, 0.2));
     } else if (g.forma === 'bumerangue') {
-      efeitos.machado(a.x === undefined ? a.origem.x : a.x, (a.y === undefined ? a.origem.y : a.y) - alturaDoCorpo(alvo), tempo * 22, porte * 1.1);
+      efeitos.machado(a.x === undefined ? a.origem.x : a.x, (a.y === undefined ? a.origem.y : a.y) - alturaDoCorpo(alvo), tempo * 22, porte * (g.final ? 2.3 : 1.1));
     } else if (g.forma === 'continuo') {
       if (!a.ligado) return;
       const cresce = (a.feitos || 0) / g.partes, de = saidaDe(vulto(dono, a.quem), a.mira);
@@ -780,7 +781,7 @@
       const destino = acertou ? corpo(alvo) : { x: longe.x, y: longe.y - alturaDoCorpo(alvo) };
       const saida = tipo === 'agua' ? corpo(origem) : saidaDe(origem, a.mira), inteiro = Math.hypot(destino.x - saida.x, destino.y - saida.y) || 1;
       const avanco = acertou ? 1 : Math.min(1, g.velocidade * a.t / inteiro), ponta = entre(saida, destino, avanco);
-      if (tipo === 'agua') efeitos.jato(bocas(origem, a.mira), destino, avanco, forca(0.08, 0.2), tempo, porte);
+      if (tipo === 'agua') efeitos.jato(bocas(origem, a.mira), destino, avanco, forca(0.08, 0.2), tempo, porte * (g.final ? 2.2 : 1));
       else if (tipo === 'raio') (g.final ? [-70, 0, 70] : [0]).forEach((dy) => efeitos.relampago(saida, { x: destino.x, y: destino.y + dy }, forca(0.02, 0.25), cheio));
       else if (tipo === 'lancachamas') efeitos.torrente(saida, ponta, forca(0.1, 0.25), tempo, cheio);
       else efeitos.feixe(saida, ponta, tipo, (tipo === 'canhao' ? 112 : 64) * porte, forca(0.1, 0.2), tempo);
