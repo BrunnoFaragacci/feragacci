@@ -257,3 +257,109 @@ body.na-fazenda .moldura-campo .campo { background: var(--crepusculo), url("../i
 .hud-grande .hud-icone .ic { width: 3rem; height: 3rem; }
 .hud-grande .hud-icone { margin-top: -1.9rem; }
 @media (max-width: 760px) { #menu a span .ic { width: 2.4rem; height: 2.4rem; } #menu a span { display: block; line-height: 0; } }
+
+/* ======================================================================
+   Animais e Batalhar no estilo dos conceitos aprovados
+   ====================================================================== */
+
+/* Topo em placas escuras, sem a barra de madeira. */
+.indicadores { background: none; border: 0; box-shadow: none; padding-inline: 0; }
+.ind { background: #2a1a0b; color: #fff6e0; border: 3px solid var(--contorno); border-radius: 12px; box-shadow: 0 3px 0 var(--contorno); }
+.ind.amarelo { color: #ffe9a0; }
+.ind.amarelo::after { content: "+"; display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; margin-left: .35rem; border-radius: 6px; font-weight: 900; line-height: 1; color: #fff; background: linear-gradient(#7fd24a, #3f9a22); }
+.ind.verde { color: #d9f5a8; }
+
+/* Abas internas em madeira; a escolhida em pergaminho. */
+body.na-animais .abas-livre button, body.na-batalhar .abas-livre button {
+  background: var(--madeira) repeat var(--moldura); color: #fff6e0; border: 3px solid var(--contorno); border-radius: 10px; box-shadow: 0 3px 0 var(--contorno); text-shadow: 0 1px 0 var(--contorno);
+}
+body.na-animais .abas-livre button[aria-selected="true"], body.na-batalhar .abas-livre button[aria-selected="true"] { background: linear-gradient(#f6ead0, #d8c49a); color: #4a2f17; text-shadow: none; }
+
+/* ---------- Animais ---------- */
+body.na-animais #conteudo { background: linear-gradient(rgba(20, 10, 0, .22), rgba(20, 10, 0, .22)), url("../imagens/tema/cenario-retrato.webp") center top / cover #6f9b3a; }
+body.na-animais #conteudo > h1 { font-size: 1.7rem; letter-spacing: .06em; text-transform: uppercase; }
+body.na-animais #conteudo > .sub, body.na-batalhar #conteudo > .sub { padding: .35rem .7rem; border-radius: 10px; color: #ffe9bd; background: rgba(40, 26, 12, .85); }
+.quadro-animais { margin-bottom: 1rem; padding: .6rem .5rem .4rem; background: rgba(48, 30, 14, .93); border: 4px solid var(--contorno); border-radius: 14px; box-shadow: inset 0 0 0 2px rgba(255, 226, 170, .15); }
+.quadro-animais h3 { margin: .1rem 0; text-align: center; color: #fff6e0; text-shadow: 0 2px 0 var(--contorno); }
+.quadro-animais .sub { margin: 0 0 .5rem; text-align: center; color: #e8cf9f; font-size: .78rem; }
+.quadro-animais .colecao-cartas { margin-bottom: .3rem; }
+.colecao-cartas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem .35rem; }
+.carta { padding: .2rem .2rem .25rem; gap: .2rem; border-width: 3px; border-radius: 10px; box-shadow: 0 0 0 2px var(--contorno); background: linear-gradient(rgba(var(--el), .55), rgba(var(--el), .2) 70%, #2a1a0b); }
+.carta.pronta { box-shadow: 0 0 0 2px var(--contorno), 0 0 8px 3px rgba(150, 240, 80, .55); }
+.carta-corpo { position: relative; }
+.carta-retrato { height: 4.3rem; }
+.carta-retrato .personagem, .carta-retrato .ico, .carta-retrato svg, .carta-retrato img { height: 4.2rem; }
+.carta-nivel { top: .1rem; right: .15rem; left: auto; min-width: 0; width: auto; height: auto; padding: 0; border: 0; border-radius: 0; background: none; font-size: .62rem; color: #fff; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
+.carta-elemento { left: .1rem; right: auto; top: .1rem; display: grid; place-items: center; width: 1.15rem; height: 1.15rem; font-size: .7rem; border-radius: 50%; background: rgb(var(--el)); border: 2px solid var(--contorno); filter: none; }
+.carta .carta-nome { width: calc(100% + .4rem); margin-inline: -.2rem; padding: .12rem .1rem; font-size: .62rem; line-height: 1.1; color: #fff; text-shadow: 0 1px 0 #000; background: rgba(0, 0, 0, .5); }
+.carta-barra { height: .95rem; background: #2a1a0b; border-color: #2a1a0b; }
+.carta-barra .barra-cheia { background: linear-gradient(#b6f06a, #4cae2a); }
+.carta-barra em { color: #fff; text-shadow: 0 1px 0 #000; font-size: .58rem; }
+.carta .carta-evoluir.botao { animation: none; text-transform: uppercase; font-weight: 900; }
+.carta.pronta .carta-evoluir.botao { animation: hud-pulsa 1.8s ease-in-out infinite; }
+.carta .carta-evoluir.botao:disabled, .carta.ausente .carta-evoluir.botao { opacity: 1; background: #6d6552; border-color: #3f3a2c; box-shadow: 0 3px 0 #3f3a2c; color: #d8d0bb; }
+.carta-evoluir small { display: block; font-size: .54rem; font-weight: 800; text-transform: none; }
+.carta.ausente { opacity: 1; border-style: solid; border-color: #5b4630; background: linear-gradient(#3a2b1c, #2a1a0b); }
+.carta.ausente .carta-corpo { opacity: .9; }
+.carta.ausente .carta-nome { background: rgba(0, 0, 0, .35); color: #c7b894; }
+.carta.ausente .carta-evoluir.botao { visibility: hidden; }
+.carta-trava { position: absolute; top: 1.8rem; left: 50%; translate: -50% 0; z-index: 3; font-size: 1.7rem; filter: drop-shadow(0 2px 0 #000); }
+.carta.ausente .carta-barra em { color: #c7b894; }
+
+/* Faixa de treino sob a coleção, com título em fita. */
+.tr-legendas, .tr-patio { border-radius: 12px; }
+
+/* ---------- Batalhar ---------- */
+body.na-batalhar #conteudo { background: url("../imagens/tema/cenario-arena.webp") center top / 100% auto no-repeat #4b3a22; }
+body.na-batalhar #conteudo > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; border: 0; }
+body.na-batalhar h3 { color: #fff6e0; text-shadow: 0 2px 0 var(--contorno), 0 0 4px var(--contorno); }
+.arena-palco { gap: .5rem; }
+body.na-batalhar .arena-plataforma {
+  flex-direction: column; justify-content: flex-start; gap: 0; min-height: 8.5rem; padding: .2rem 0 0; background: none; border: 0; box-shadow: none; text-align: center;
+}
+body.na-batalhar .arena-plataforma > div { display: flex; flex-direction: column; align-items: center; }
+body.na-batalhar .arena-plataforma h2 { font-size: 1.3rem; color: #f3dca4; text-shadow: 0 2px 0 var(--contorno), 0 0 5px var(--contorno); }
+.arena-selo { font-size: 2.6rem; }
+body.na-batalhar .trilha-barra { background: #2a1a0b; border-color: #2a1a0b; }
+body.na-batalhar .trilha small { color: #fff6e0; text-shadow: 0 1px 0 #000; }
+.arena-proximo {
+  align-self: center; display: flex; flex-direction: column; align-items: center; gap: .2rem; width: 11.5rem; padding: .35rem .4rem; flex-wrap: nowrap;
+  background: rgba(40, 28, 18, .92); border: 3px solid var(--contorno); border-radius: 12px; box-shadow: 0 4px 0 var(--contorno);
+}
+.rival-nome { font-size: .72rem; color: #ffe9bd; text-align: center; line-height: 1.1; }
+.rival-carta { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; padding: .2rem .2rem 0; overflow: hidden; background: linear-gradient(rgba(var(--el), .6), rgba(var(--el), .22)); border: 3px solid rgb(var(--el)); border-radius: 10px; }
+.rival-carta .carta-retrato { height: 6.5rem; }
+.rival-carta .carta-retrato .personagem { width: 100%; height: 6.3rem; }
+.rival-carta .carta-nome { width: calc(100% + .4rem); margin: 0 -.2rem; padding: .15rem; text-align: center; font-size: .72rem; color: #fff; background: rgba(0, 0, 0, .5); }
+.arena-proximo .rival-info { margin: 0; font-size: .6rem; color: #e8cf9f; text-align: center; }
+.arena-comando { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); }
+.duelar { color: #fff; text-shadow: 0 2px 0 var(--contorno), 0 0 4px var(--contorno); grid-template-columns: auto auto; justify-content: center; align-items: center; gap: .4rem; }
+.duelar span { display: block; }
+.duelar .ic { display: block; width: 2.2rem; height: 2.2rem; }
+.arena-lado { color: #fff6e0; background: linear-gradient(#7a6a56, #4f4233); text-shadow: 0 1px 0 #000; }
+.arena-lado small { color: #e8cf9f; }
+.arena-lado[aria-pressed="true"] { background: linear-gradient(#8fd24d, #4a8a26); }
+@media (max-width: 479px) {
+  .arena-comando { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); }
+  .duelar { grid-column: auto; order: 0; padding: .55rem .2rem; font-size: 1.2rem; grid-template-columns: auto; }
+  .duelar .ic { width: 2rem; height: 2rem; margin-inline: auto; }
+  .arena-lado { display: grid; grid-template-columns: 1fr; grid-template-rows: auto; justify-items: center; text-align: center; }
+  .arena-lado span { grid-row: auto; }
+}
+@media (max-width: 339px) {
+  .arena-comando { grid-template-columns: 1fr 1fr; }
+  .duelar { grid-column: 1 / -1; order: -1; }
+}
+
+/* Faixa de madeira com os Feramons. */
+body.na-batalhar .duelo-faixa { padding: .5rem; background: var(--madeira) repeat var(--moldura); border: 3px solid var(--contorno); border-radius: 12px; box-shadow: inset 0 0 0 2px rgba(255, 226, 170, .25), 0 3px 0 var(--contorno); }
+body.na-batalhar .mini-carta { width: 5.6rem; background: linear-gradient(rgba(var(--el), .55), #2a1a0b); color: #fff; }
+body.na-batalhar .mini-carta small { color: #fff; text-shadow: 0 1px 0 #000; }
+.mini-carta .carta-nivel { top: .1rem; right: .2rem; font-size: .6rem; }
+
+/* Acertos após a primeira conferência. */
+.indicadores { background: linear-gradient(rgba(30, 18, 6, .92), rgba(30, 18, 6, .78)); border-radius: 0 0 14px 14px; padding-inline: .5rem; margin-inline: -.2rem; }
+.carta-evoluir small, .carta .carta-evoluir.botao small { color: #eaffd0; }
+.carta .carta-evoluir.botao:disabled small { color: #d8d0bb; }
+body.na-animais #conteudo > h3 { color: #fff6e0; text-shadow: 0 2px 0 var(--contorno), 0 0 4px var(--contorno); }
+.rival-carta .carta-retrato .personagem { width: 7.6rem; height: 6.3rem; max-width: none; }

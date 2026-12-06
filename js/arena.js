@@ -45,9 +45,9 @@
     if (!b) return '<section class="arena-palco"><div class="cartao centro">' + BL.mascote('comemorando', 110) + '<h2>Você venceu toda a Arena!</h2><p>Escolha qualquer adversário para uma revanche.</p></div>' + trilha(n) + '<div class="arena-comando">' + ladoAuto + ladoAmigo + '</div></section>' + seusFeramons();
     const dados = A.DIVISOES[b.divisao];
     return '<section class="arena-palco"><div class="arena-plataforma"><span class="arena-selo" aria-hidden="true">' + dados.icone + '</span><div><h2>Arena ' + dados.nome + '</h2><small>Adversário ' + (n + 1) + ' de ' + A.BOTS.length + '</small></div></div>' + trilha(n) +
-      '<div class="cartao arena-proximo"><div class="du-adversario">' + S.personagem(b.id, b.nivel, 'surge') + '</div><div><small>Seu rival</small><h2>' + b.nome + '</h2><p>' + F.PERSONAGENS[b.id].nome + ' · nível ' + b.nivel + ' · ' + golpes(b.golpes) + (b.ia.transforma ? ' · ✨ transforma-se' : '') + '</p>' +
-      '<p class="sub">Prêmio: ' + premioDe(n, true) + ', adubo, fôlego e produção em dobro na vila.</p></div></div>' +
-      '<div class="arena-comando">' + ladoAuto + '<button type="button" class="duelar" data-arena="bot" data-id="' + n + '"><span aria-hidden="true">⚔️</span> Duelar</button>' + ladoAmigo + '</div></section>' + seusFeramons();
+      '<div class="arena-proximo" style="--el:' + D.ELEMENTOS[D.elementosDe(b.id)[0] || 'neutro'].cor + '"><b class="rival-nome">' + b.nome + '</b><div class="rival-carta"><span class="carta-nivel">Nv ' + b.nivel + '</span><span class="carta-retrato">' + S.personagem(b.id, b.nivel, 'surge') + '</span><b class="carta-nome">' + F.PERSONAGENS[b.id].nome + '</b></div>' +
+      '<p class="rival-info">' + golpes(b.golpes) + (b.ia.transforma ? ' · ✨ transforma-se' : '') + ' · Prêmio: ' + premioDe(n, true) + '</p></div>' +
+      '<div class="arena-comando">' + ladoAuto + '<button type="button" class="duelar" data-arena="bot" data-id="' + n + '"><span aria-hidden="true">' + BL.icone('nav-batalhar') + '</span>Duelar</button>' + ladoAmigo + '</div></section>' + seusFeramons();
   }
 
   function divisao(d) {

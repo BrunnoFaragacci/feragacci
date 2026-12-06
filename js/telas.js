@@ -229,6 +229,8 @@
     BL.atualizarAlerta();
     /* A fazenda ocupa também a coluna lateral nas telas largas. */
     document.body.classList.toggle('na-fazenda', r === 'vila');
+    document.body.classList.toggle('na-animais', r === 'animais');
+    document.body.classList.toggle('na-batalhar', r === 'batalhar');
     document.getElementById('conteudo').innerHTML = telas[r]();
     if (r === 'perfil') BL.mestre.preencher();
     BL.treino.ligar();
