@@ -14,16 +14,8 @@ from quadros import caixa, recortar, unir
 
 # Poses na ordem: parado, parado com movimento, preparo do golpe e golpe.
 # avanco: deslocamento à direita, em pontos do original; altura: distância dos pés ao chão.
+# Nenhum personagem usa mais folha de poses; o chacal guardião usa a de animação.
 FOLHAS = {
-    'cao': {'arquivo': 'cao-poses.jpg', 'avanco': [0, None, 0, 30], 'altura': [0, None, 0, 24]},
-    # Nível 5. O arquivo é gerado por ferramentas/capacete.py; a imagem tem o dobro do tamanho.
-    'cao-1': {'arquivo': 'cao-1-poses-ajustada.png', 'avanco': [0, None, 0, 60], 'altura': [0, None, 0, 48],
-              # A cauda da pose 4 passa do meio da imagem: a linha de baixo é dividida mais à esquerda.
-              'divisao': 1004},
-    # Nível 10.
-    'cao-2': {'arquivo': 'cao-2-poses.png', 'avanco': [0, None, 0, 30], 'altura': [0, None, 0, 24], 'divisao': 492},
-    # Nível 15.
-    'cao-3': {'arquivo': 'cao-3-poses.png', 'avanco': [0, None, 0, 30], 'altura': [0, None, 0, 24], 'divisao': 492},
 }
 CORPO = 180                 # altura da primeira pose na folha, em pontos
 

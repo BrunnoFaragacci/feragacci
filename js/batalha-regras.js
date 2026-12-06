@@ -13,11 +13,14 @@
   const MS_FOLEGO = 2 * 60 * 60 * 1000;
 
   const TROPAS = {
-    galo: { icone: '🐓', nome: 'Galo', vagas: 1, vida: 70, dano: 10, ritmo: 0.5, passo: 1.3 },
-    cabra: { icone: '🐐', nome: 'Cabra', vagas: 2, vida: 140, dano: 12, ritmo: 0.6, passo: 1.1, contraCerca: 5, dica: 'derruba cercas' },
-    falcao: { icone: '🦅', nome: 'Falcão', vagas: 2, vida: 60, dano: 15, ritmo: 0.6, passo: 1.7, voa: true, dica: 'voa sobre cercas' },
-    touro: { icone: '🐂', nome: 'Touro', vagas: 4, vida: 380, dano: 24, ritmo: 0.8, passo: 0.8, preferir: 'defesa', dica: 'ataca as defesas' }
+    onca: { icone: '🌑', nome: 'Onça Noturna', vagas: 1, vida: 70, dano: 10, ritmo: 0.5, passo: 1.3 },
+    jacare: { icone: '💧', nome: 'Jacaré-açu', vagas: 2, vida: 140, dano: 12, ritmo: 0.6, passo: 1.1, contraCerca: 5, dica: 'derruba cercas' },
+    harpia: { icone: '⚪', nome: 'Harpia', vagas: 2, vida: 60, dano: 15, ritmo: 0.6, passo: 1.7, voa: true, dica: 'voa sobre cercas' },
+    golem: { icone: '🗿', nome: 'Golem de Cristal', vagas: 4, vida: 380, dano: 24, ritmo: 0.8, passo: 0.8, preferir: 'defesa', dica: 'ataca as defesas' }
   };
+  /* Nomes antigos, que ainda aparecem em repetições e exércitos gravados antes da reforma dos animais. */
+  const LEGADO = { galo: 'onca', cabra: 'jacare', falcao: 'harpia', touro: 'golem', cao: 'chacal' };
+  const atual = (id) => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(LEGADO, id) ? LEGADO[id] : id);
 
   /* Resistência das construções comuns. */
   const VIDA = { solo: 160, animal: 260, enfeite: 220 };
@@ -30,7 +33,9 @@
   const todos = () => Object.fromEntries(Object.keys(TROPAS).map((id) => [id, 1]));
   /* Dados vindos de outra pessoa (repetições). As gravadas antes dos níveis usam todos no nível 1. */
   function validarExercito(dados) {
-    const lista = Object.keys(TROPAS).filter((id) => dados && tem(dados, id)).map((id) => [id, F.nivelDoItem({ n: dados[id] })]);
+    const traduzido = {};
+    if (dados && typeof dados === 'object') Object.keys(dados).forEach((id) => { const novo = atual(id); if (!tem(traduzido, novo) || novo === id) traduzido[novo] = dados[id]; });
+    const lista = Object.keys(TROPAS).filter((id) => tem(traduzido, id)).map((id) => [id, F.nivelDoItem({ n: traduzido[id] })]);
     return lista.length ? Object.fromEntries(lista) : todos();
   }
 
@@ -74,8 +79,8 @@
     const itens = Object.entries(estado.fazenda.lotes || {}).filter(([k]) => F.dentro(estado, k)).map(([k, item]) => {
       const [x, y] = k.split(',').map(Number), f = estado.fazenda;
       const linha = [x, y, item.t, (item.t === 'solo' ? item.c : item.t === 'animal' ? item.a : item.e) || ''];
-      /* O cão de guarda usa o nível da coleção; as plantações, o da cultura. */
-      const n = F.nivelDoItem(item.t === 'solo' ? (f.culturas || {})[item.c] : item.t === 'defesa' && item.e === 'cao' ? (f.bichos || {}).cao : item);
+      /* O chacal guardião usa o nível da coleção; as plantações, o da cultura. */
+      const n = F.nivelDoItem(item.t === 'solo' ? (f.culturas || {})[item.c] : item.t === 'defesa' && item.e === 'chacal' ? (f.bichos || {}).chacal : item);
       if (n > 1) linha.push(n);
       return linha;
     });
@@ -89,7 +94,7 @@
     const ocupados = new Set(), contagem = {}, itens = [];
     (Array.isArray(mapa && mapa.itens) ? mapa.itens : []).slice(0, 64).forEach((linha) => {
       if (!Array.isArray(linha)) return;
-      const [x, y, t, id] = linha;
+      const [x, y, t] = linha, id = t === 'defesa' ? atual(linha[3]) : linha[3];
       if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= c || y >= l || ocupados.has(x + ',' + y)) return;
       if (!['solo', 'animal', 'enfeite', 'defesa'].includes(t)) return;
       if (!(t === 'solo' && id === '') && !(typeof id === 'string' && tem(tabela(t), id))) return;
@@ -122,6 +127,7 @@
     x >= -MARGEM && y >= -MARGEM && x < mapa.c + MARGEM && y < mapa.l + MARGEM && (x < 0 || y < 0 || x >= mapa.c || y >= mapa.l);
 
   function lancar(b, tipo, x, y) {
+    tipo = atual(tipo);
     const t = typeof tipo === 'string' && tem(TROPAS, tipo) ? TROPAS[tipo] : null;
     if (b.fim || !t || !tem(b.exercito, tipo) || t.vagas > b.vagas || !podeLancarEm(b.mapa, x, y)) return false;
     b.vagas -= t.vagas;
@@ -226,7 +232,7 @@
     const c = desenho[0].length, l = desenho.length, itens = [];
     const codigos = {
       s: ['solo', 'trigo'], m: ['solo', 'milho'], t: ['solo', 'tomate'], g: ['animal', 'galinha'], v: ['animal', 'vaca'],
-      a: ['enfeite', 'arvore'], h: ['enfeite', 'casa'], '#': ['defesa', 'cerca'], d: ['defesa', 'cao'], T: ['defesa', 'torre'], C: ['defesa', 'canhao']
+      a: ['enfeite', 'arvore'], h: ['enfeite', 'casa'], '#': ['defesa', 'cerca'], d: ['defesa', 'chacal'], T: ['defesa', 'torre'], C: ['defesa', 'canhao']
     };
     desenho.forEach((linha, y) => Array.from(linha).forEach((letra, x) => { if (codigos[letra]) itens.push([x, y, ...codigos[letra]]); }));
     return { id, nome, icone, nivel, folhas, moedas, mapa: { c, l, itens } };
@@ -349,7 +355,7 @@
   }
 
   const Batalha = {
-    PASSO, DURACAO, MARGEM, MAX_FOLEGO, MS_FOLEGO, TROPAS, RIVAIS, capacidade, exercitoDe, validarExercito, pote, estrelasDe,
+    PASSO, DURACAO, MARGEM, MAX_FOLEGO, MS_FOLEGO, TROPAS, LEGADO, RIVAIS, capacidade, exercitoDe, validarExercito, pote, estrelasDe,
     selvagemDe, custoDaCaptura, procurar, pagarCaptura, concluirCaptura,
     folego, proximoFolego, gastarFolego, darFolego, mapaDe, validarMapa, criar, podeLancarEm, lancar, avancar, repetir, simular,
     ataqueDeTreino, aplicarAtaques

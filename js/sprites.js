@@ -79,12 +79,12 @@
     return partes.sort((a, b) => a[0] - b[0]).map((p) => p[1]).join('');
   }
 
-  /* ap: aparência escolhida pelo dono (entre as defesas, somente o cão de guarda tem mais de uma). */
+  /* ap: aparência escolhida pelo dono (entre as defesas, somente o chacal guardião tem mais de uma). */
   function defesa(id, nivel = 1, sentido, ap) {
     if (id === 'cerca') return cerca(sentido);
-    if (id !== 'cao') return figura(id, DEFESAS[id], 0, 13);
+    if (id !== 'chacal') return figura(id, DEFESAS[id], 0, 13);
     const a = aparenciaDe(id, nivel, ap);
-    return '<g class="' + a.classe + '">' + BL.pose(a.id, 52, 11) + '</g>';
+    return '<g class="' + a.classe + '">' + (ANIMACOES[a.id] ? folha(a.id, 60, 11) : BL.pose(a.id, 52, 11)) + '</g>';
   }
 
   /* ---------- Animais de batalha: a aparência muda nos níveis 5, 10 e 15 ---------- */
@@ -92,8 +92,6 @@
   /* Usa o desenho próprio da faixa de nível. Enquanto ele não existe, vale o anterior com um brilho na cor da faixa. */
   function aparenciaDe(tipo, nivel, ap) {
     let faixa = window.Fazenda.aparencia(nivel);
-    /* A fusão já nasce com a aparência final. */
-    if (window.Duelo.FUSOES[tipo]) return { id: tipo, faixa, classe: '' };
     /* Uma aparência anterior pode ser escolhida; as de níveis ainda não alcançados, não. */
     if (Number.isInteger(ap) && ap >= 0 && ap < faixa) faixa = ap;
     for (let k = faixa; k > 0; k--) {
@@ -104,7 +102,7 @@
   }
   /* Imagem do personagem para as listas: o primeiro quadro parado da aparência atual.
      Em RECORTE, o trecho mostrado (início e largura) quando uma lança comprida deixaria o corpo pequeno. */
-  const RECORTE = { cabra: [0, 184], 'galo-1': [24, 202], 'galo-2': [34, 190], 'cabra-2': [74, 164], 'galo-3': [38, 190], 'cabra-3': [79, 164], 'touro-3': [57, 160], boitata: [48, 164], onca: [0, 180], jacare: [6, 178], mico: [4, 176], guara: [22, 180] };
+  const RECORTE = { boitata: [48, 164], onca: [0, 180], jacare: [6, 178], mico: [4, 176], guara: [22, 180] };
   function personagem(tipo, nivel = 1, classe = '', ap) {
     const a = aparenciaDe(tipo, nivel, ap), folhaDele = ANIMACOES[a.id], pose = POSES[a.id];
     const d = folhaDele || pose;

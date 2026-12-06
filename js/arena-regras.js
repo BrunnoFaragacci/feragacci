@@ -20,18 +20,18 @@
     'Anselmo, o Mestre', 'Dandara, a Implacável', 'Severino, o Trovão', 'Isadora, a Sombra', 'Leônidas, Campeão de Diamante',
     'Morgana, a Encantada', 'Ulisses, o Errante', 'Íris, a Invencível', 'Orfeu, o Guardião', 'Capi, a Lenda Suprema'
   ];
-  const ANIMAIS = ['galo', 'cabra', 'falcao', 'cao', 'touro'];
+  const ANIMAIS = ['onca', 'jacare', 'harpia', 'chacal', 'golem'];
   /* Golpes de outros animais que os bots mais avançados aprenderam. */
   const EXTRAS = {
-    galo: ['lancachamas', 'turbilhao'], cabra: ['redemoinho', 'tempestade'], falcao: ['descarga', 'psiquico'],
-    cao: ['telecinese', 'psiquico'], touro: ['tempestade', 'lancachamas']
+    onca: ['lancachamas', 'turbilhao'], jacare: ['redemoinho', 'tempestade'], harpia: ['descarga', 'psiquico'],
+    chacal: ['telecinese', 'psiquico'], golem: ['tempestade', 'lancachamas']
   };
   const arredondar = (v) => Math.round(v * 100) / 100;
 
   function bot(n) {
     const divisao = Math.floor(n / POR_DIVISAO), t = n / (NOMES.length - 1);
     /* Os animais se alternam, para que cada campeão use um diferente; a última adversária usa a Fênix. */
-    const id = n === NOMES.length - 1 ? 'galo' : ANIMAIS[(n + divisao) % ANIMAIS.length];
+    const id = n === NOMES.length - 1 ? 'onca' : ANIMAIS[(n + divisao) % ANIMAIS.length];
     const campeao = n % POR_DIVISAO === POR_DIVISAO - 1, naturais = D.NATURAIS[id], extras = EXTRAS[id];
     /* O Ataque rápido é de todos. Bronze e Prata levam mais uma habilidade própria; Ouro e Platina, duas; Diamante e Lenda trocam a própria por outras. */
     const golpes = divisao < 2 ? naturais.slice(0, 2) : divisao < 4 ? [naturais[0], naturais[1], extras[0]] : [naturais[0], extras[0], extras[1]];

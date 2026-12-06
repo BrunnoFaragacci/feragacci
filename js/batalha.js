@@ -175,9 +175,9 @@
   const vida = (largura, y) => '<g class="bt-vida" hidden><rect class="trilho" x="' + -largura / 2 + '" y="' + y + '" width="' + largura + '" height="5" rx="2.5"/><rect class="avanco" x="' + -largura / 2 + '" y="' + y + '" width="' + largura + '" height="5" rx="2.5"/></g>';
   const SVG = 'http://www.w3.org/2000/svg';
   /* Sprites dos animais de ataque (imagens/), voltados para a direita. Valor: altura no campo. */
-  const ALTURA = { galo: 56, cabra: 62, falcao: 70, touro: 80, cao: 62, harpia: 74, boitata: 72, onca: 76, jacare: 78, mico: 76, guara: 80, kraken: 80, lobo: 66, tigre: 82, chacal: 82, golem: 84, komodo: 64, galcao: 78 };
-  /* As fusões e os Feramons que não atacam fazendas (js/duelo-regras.js) valem os atributos do duelo. */
-  const voa = (tipo) => !!((B.TROPAS[tipo] || window.Duelo.FICHAS_DE_FUSAO[tipo] || window.Duelo.LUTADORES[tipo] || {}).voa);
+  const ALTURA = { harpia: 74, boitata: 72, onca: 76, jacare: 78, mico: 76, guara: 80, kraken: 80, lobo: 66, tigre: 82, chacal: 82, golem: 84, komodo: 64 };
+  /* Os Feramons que não atacam fazendas (js/duelo-regras.js) valem os atributos do duelo. */
+  const voa = (tipo) => !!((B.TROPAS[tipo] || window.Duelo.LUTADORES[tipo] || {}).voa);
   /* A aparência do animal depende do nível. O cão usa poses; os demais, animação quadro a quadro. */
   function sprite(tipo, nivel, ap) {
     const lado = ALTURA[tipo], base = voa(tipo) ? -14 : 11;
@@ -226,11 +226,11 @@
   }
   const passos = (...lista) => lista.map((t) => ({ transform: t }));
   const GOLPES = {
-    galo: passos('none', 'translate(-6px,0) rotate(-12deg)', 'translate(15px,-4px) rotate(14deg)', 'none'),
-    cabra: passos('none', 'translate(-10px,0) rotate(-6deg)', 'translate(18px,0) rotate(18deg)', 'none'),
-    falcao: passos('none', 'translate(-8px,-10px) rotate(-16deg)', 'translate(16px,14px) rotate(24deg)', 'none'),
-    touro: passos('none', 'translate(-12px,0) rotate(-5deg)', 'translate(20px,0) rotate(11deg)', 'none'),
-    cao: passos('none', 'translate(-6px,0) rotate(-8deg)', 'translate(18px,-8px) rotate(10deg)', 'none')
+    onca: passos('none', 'translate(-6px,0) rotate(-12deg)', 'translate(15px,-4px) rotate(14deg)', 'none'),
+    jacare: passos('none', 'translate(-10px,0) rotate(-6deg)', 'translate(18px,0) rotate(18deg)', 'none'),
+    harpia: passos('none', 'translate(-8px,-10px) rotate(-16deg)', 'translate(16px,14px) rotate(24deg)', 'none'),
+    golem: passos('none', 'translate(-12px,0) rotate(-5deg)', 'translate(20px,0) rotate(11deg)', 'none'),
+    chacal: passos('none', 'translate(-6px,0) rotate(-8deg)', 'translate(18px,-8px) rotate(10deg)', 'none')
   };
 
   function desenhoDoAlvo(a, sentido) {
@@ -396,7 +396,7 @@
     tela.querySelector('header small').textContent = opcoes.subtitulo || '';
     document.body.appendChild(tela);
     document.body.classList.add('em-sessao');
-    luta = { b, tela, repeticao: opcoes.repeticao || null, opcoes, escolhida: 'galo', arrasto: null, relogio: null };
+    luta = { b, tela, repeticao: opcoes.repeticao || null, opcoes, escolhida: 'onca', arrasto: null, relogio: null };
     if (luta.repeticao) tela.querySelector('.bt-dica').textContent = 'Repetição em velocidade dobrada.';
     else atualizarTropas();
     pintar();

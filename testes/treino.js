@@ -11,57 +11,57 @@ const novoEstado = (bichos) => ({ vila: { folhas: 0, mexido: 0 }, fazenda: { bic
 
 /* Cada animal conhece o Ataque rápido e duas ou três habilidades próprias; as demais exigem treino. */
 Object.keys(D.NATURAIS).forEach((id) => assert(D.NATURAIS[id][0] === D.ATAQUE_RAPIDO && new Set(D.NATURAIS[id]).size === D.NATURAIS[id].length && D.NATURAIS[id].length >= 3 && D.NATURAIS[id].length <= 4 && D.NATURAIS[id].every((g) => D.APRENDIVEIS.includes(g)), id));
-assert.deepStrictEqual(T.conhecidos({ n: 1 }, 'galo'), D.NATURAIS.galo);
-assert.deepStrictEqual(T.conhecidos({ n: 1, a: ['raio', 'inventado', 'fogo', 'sopro'] }, 'galo'), D.NATURAIS.galo.concat('raio'));
+assert.deepStrictEqual(T.conhecidos({ n: 1 }, 'onca'), D.NATURAIS.onca);
+assert.deepStrictEqual(T.conhecidos({ n: 1, a: ['raio', 'inventado', 'fogo', 'sopro'] }, 'onca'), D.NATURAIS.onca.concat('fogo', 'raio'));
 Object.keys(D.GOLPES_ESPECIAIS).forEach((g) => assert.strictEqual(T.duracao('golpe', g) > 0, D.APRENDIVEIS.includes(g), g));
-assert.deepStrictEqual(D.validarGolpes(['raio', 'fogo'], D.NATURAIS.galo), ['investida', 'fogo', 'clones']);
+assert.deepStrictEqual(D.validarGolpes(['drenar', 'fogo'], D.NATURAIS.onca), ['investida', 'drenar', 'manto']);
 
 /* Começo e impedimentos. */
-const e = novoEstado({ galo: { n: 1 }, cabra: { n: 1 }, touro: { n: 1 }, cao: { n: F.MAX_NIVEL } });
-assert(!T.treinar(e, 'falcao', 'nivel', 'leve', agora).ok, 'Animal não capturado');
-assert(!T.treinar(e, 'galo', 'golpe', 'fogo', agora).ok, 'A habilidade própria já é conhecida');
-assert(!T.treinar(e, 'galo', 'golpe', 'sopro', agora).ok, 'O especial da transformação não é treinado');
-assert(!T.treinar(e, 'galo', 'nivel', 'inventado', agora).ok);
-assert(!T.treinar(e, 'cao', 'nivel', 'leve', agora).ok, 'Nível máximo');
+const e = novoEstado({ onca: { n: 1 }, jacare: { n: 1 }, golem: { n: 1 }, chacal: { n: F.MAX_NIVEL } });
+assert(!T.treinar(e, 'harpia', 'nivel', 'leve', agora).ok, 'Animal não capturado');
+assert(!T.treinar(e, 'onca', 'golpe', 'drenar', agora).ok, 'A habilidade própria já é conhecida');
+assert(!T.treinar(e, 'onca', 'golpe', D.TRANSFORMACOES.onca.especial, agora).ok, 'O especial da transformação não é treinado');
+assert(!T.treinar(e, 'onca', 'nivel', 'inventado', agora).ok);
+assert(!T.treinar(e, 'chacal', 'nivel', 'leve', agora).ok, 'Nível máximo');
 assert.strictEqual(e.vila.mexido, 0);
-assert(T.treinar(e, 'galo', 'nivel', 'leve', agora).ok);
+assert(T.treinar(e, 'onca', 'nivel', 'leve', agora).ok);
 assert.strictEqual(e.vila.mexido, agora);
-assert(!T.treinar(e, 'galo', 'golpe', 'raio', agora).ok, 'Um treino por animal');
-assert(T.treinar(e, 'cabra', 'golpe', 'raio', agora + 1).ok);
-assert(T.treinar(e, 'touro', 'golpe', 'psiquico', agora + 2).ok);
-assert.strictEqual(T.treinar(e, 'cao', 'golpe', 'salto', agora).motivo, 'As três vagas de treino estão ocupadas.');
-assert.deepStrictEqual(T.treinando(e), ['galo', 'cabra', 'touro']);
+assert(!T.treinar(e, 'onca', 'golpe', 'raio', agora).ok, 'Um treino por animal');
+assert(T.treinar(e, 'jacare', 'golpe', 'raio', agora + 1).ok);
+assert(T.treinar(e, 'golem', 'golpe', 'psiquico', agora + 2).ok);
+assert.strictEqual(T.treinar(e, 'chacal', 'golpe', 'salto', agora).motivo, 'As três vagas de treino estão ocupadas.');
+assert.deepStrictEqual(T.treinando(e), ['onca', 'jacare', 'golem']);
 
 /* Andamento, vitórias e cancelamento. */
-assert.strictEqual(T.progresso(e.fazenda.bichos.touro.tr, agora + 2), 0);
+assert.strictEqual(T.progresso(e.fazenda.bichos.golem.tr, agora + 2), 0);
 assert.strictEqual(T.concluir(e, agora + 10 * MIN).length, 0);
 assert.strictEqual(T.acelerar(e, 30 * MIN, agora + 10 * MIN), 3);
-assert.strictEqual(e.fazenda.bichos.touro.tr.fim, agora + 2 + 30 * MIN);
-assert(T.cancelar(e, 'touro', agora + 11 * MIN));
-assert(!e.fazenda.bichos.touro.tr && !e.fazenda.bichos.touro.a);
+assert.strictEqual(e.fazenda.bichos.golem.tr.fim, agora + 2 + 30 * MIN);
+assert(T.cancelar(e, 'golem', agora + 11 * MIN));
+assert(!e.fazenda.bichos.golem.tr && !e.fazenda.bichos.golem.a);
 
 /* Conclusão: golpe aprendido e experiência. */
 let feitos = T.concluir(e, agora + 20 * MIN);
-assert.deepStrictEqual(feitos.map((r) => r.id), ['galo', 'cabra']);
-assert.deepStrictEqual(e.fazenda.bichos.cabra.a, ['raio']);
-assert.strictEqual(e.fazenda.bichos.galo.x, 40);
-assert.strictEqual(F.nivelDoItem(e.fazenda.bichos.galo), 1);
+assert.deepStrictEqual(feitos.map((r) => r.id), ['onca', 'jacare']);
+assert.deepStrictEqual(e.fazenda.bichos.jacare.a, ['raio']);
+assert.strictEqual(e.fazenda.bichos.onca.x, 40);
+assert.strictEqual(F.nivelDoItem(e.fazenda.bichos.onca), 1);
 assert.strictEqual(T.concluir(e, agora + 20 * MIN).length, 0, 'Cada treino vale uma vez');
 agora += 60 * MIN;
-assert(T.treinar(e, 'galo', 'nivel', 'intenso', agora).ok);
+assert(T.treinar(e, 'onca', 'nivel', 'intenso', agora).ok);
 feitos = T.concluir(e, agora + 240 * MIN);
 /* 400 de experiência: 60 para o nível 2, 100 para o 3, 140 para o 4 e 100 de sobra. */
 assert.strictEqual(feitos[0].subiu, 3);
-assert.strictEqual(e.fazenda.bichos.galo.n, 4);
-assert.strictEqual(e.fazenda.bichos.galo.x, 100);
+assert.strictEqual(e.fazenda.bichos.onca.n, 4);
+assert.strictEqual(e.fazenda.bichos.onca.x, 100);
 
 /* No nível máximo, a experiência para e a obra paga é devolvida. */
-e.fazenda.bichos.touro = { n: F.MAX_NIVEL - 1, x: T.xpNecessario(F.MAX_NIVEL - 1) - 10, o: agora + 999 * MIN };
-const resultado = T.darXp(e, 'touro', 500);
+e.fazenda.bichos.golem = { n: F.MAX_NIVEL - 1, x: T.xpNecessario(F.MAX_NIVEL - 1) - 10, o: agora + 999 * MIN };
+const resultado = T.darXp(e, 'golem', 500);
 assert.strictEqual(resultado.subiu, 1);
-assert.strictEqual(e.fazenda.bichos.touro.x, 0);
-assert(!e.fazenda.bichos.touro.o);
-assert.strictEqual(e.vila.folhas, F.custoDoNivel(F.PERSONAGENS.touro.base, F.MAX_NIVEL - 1));
+assert.strictEqual(e.fazenda.bichos.golem.x, 0);
+assert(!e.fazenda.bichos.golem.o);
+assert.strictEqual(e.vila.folhas, F.custoDoNivel(F.PERSONAGENS.golem.base, F.MAX_NIVEL - 1));
 
 /* Entre aparelhos: golpes somados, maior experiência no mesmo nível e treino do aparelho recente. */
 const juntar = (recente, antiga) => {

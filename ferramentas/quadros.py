@@ -20,28 +20,10 @@ FAZENDA = {'chave': 'rosa', 'corpo': 150, 'quadros_golpe': 24, 'aparar': False}
 # Movimento fluido: mais quadros na caminhada e no golpe, com efeitos de corpo no duelo.
 FLUIDO = {'fluido': True, 'quadros_golpe': 20}
 VIDEOS = {
-    'galo': {'arquivo': 'galo.mkv', 'andar': (5.4, 9.7), 'golpe': (10.2, 11.15)},
     # A lança passa do limite comum; o rastro branco do vídeo é apagado.
-    'cabra': {'arquivo': 'cabra.mkv', 'andar': (4.5, 8.9), 'golpe': (9.75, 10.65), 'aparar_em': 47, 'rastro': True, **FLUIDO},
-    'falcao': {'arquivo': 'falcao.mp4', 'andar': (0.4, 6.4), 'golpe': (7.1, 8.3), 'chave': 'rosa'},
-    'touro': {'arquivo': 'touro.mp4', 'andar': (0.4, 5.8), 'golpe': (7.0, 8.3), 'chave': 'rosa'},
     # Aparências dos níveis 5, 10 e 15: o nome do animal seguido de 1, 2 ou 3.
     # Com lança na horizontal, o tamanho é medido pela altura, para o corpo não encolher.
-    'galo-1': {'arquivo': 'galo-1.mp4', 'andar': (0.4, 6.4), 'golpe': (6.7, 8.3), 'chave': 'rosa', 'aparar': False, 'por_altura': True},
-    'cabra-1': {'arquivo': 'cabra-1.mp4', 'andar': (0.4, 6.4), 'golpe': (7.8, 9.3), 'chave': 'rosa', 'aparar': False, 'por_altura': True, **FLUIDO},
-    'falcao-1': {'arquivo': 'falcao-1.mp4', 'andar': (0.4, 6.2), 'golpe': (6.7, 8.1), 'chave': 'rosa', 'aparar': False},
     # Gravação da tela: o primeiro trecho vem depois de o vídeo começar a rodar.
-    'touro-1': {'arquivo': 'touro-1.mkv', 'andar': (5.8, 12.0), 'golpe': (12.3, 13.8), 'chave': 'rosa', 'aparar': False, 'por_altura': True},
-    'galo-2': {'arquivo': 'galo-2.mkv', 'andar': (3.2, 9.2), 'golpe': (10.4, 12.3), 'chave': 'rosa', 'aparar': False, 'por_altura': True},
-    'cabra-2': {'arquivo': 'cabra-2.mkv', 'andar': (2.4, 9.4), 'golpe': (10.0, 12.4), 'chave': 'rosa', 'aparar': False, 'por_altura': True, **FLUIDO},
-    'falcao-2': {'arquivo': 'falcao-2.mkv', 'andar': (3.2, 9.9), 'golpe': (10.4, 11.9), 'chave': 'rosa', 'aparar': False},
-    'touro-2': {'arquivo': 'touro-2.mkv', 'andar': (2.0, 9.6), 'golpe': (10.0, 11.5), 'chave': 'rosa', 'aparar': False, 'por_altura': True},
-    'galo-3': {'arquivo': 'galo-3.mkv', 'andar': (3.0, 10.0), 'golpe': (10.7, 12.8), 'chave': 'rosa', 'aparar': False, 'por_altura': True, 'limite_chave': 38},
-    'cabra-3': {'arquivo': 'cabra-3.mkv', 'andar': (5.6, 12.2), 'golpe': (12.7, 14.9), 'chave': 'rosa', 'aparar': False, 'por_altura': True, **FLUIDO},
-    'falcao-3': {'arquivo': 'falcao-3.mkv', 'andar': (6.0, 12.9), 'golpe': (13.5, 15.5), 'chave': 'rosa', 'aparar': False},
-    'touro-3': {'arquivo': 'touro-3.mkv', 'andar': (2.4, 9.8), 'golpe': (10.2, 12.6), 'chave': 'rosa', 'aparar': False, 'por_altura': True},
-    # Fusão entre o galo e o falcão.
-    'galcao': {'arquivo': 'galcao.mkv', 'andar': (2.4, 9.4), 'golpe': (9.6, 11.2), 'chave': 'rosa', 'aparar': False, 'por_altura': True},
     # Harpia (Google Flow): o bater de asas do vídeo perde os braços, por isso o movimento é a pose parada.
     'harpia': {'arquivo': 'gaviao-real-2.mp4', 'andar': (0.0, 1.9), 'golpe': [(3.95, 4.75), (5.55, 5.9)], 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
     # Boitatá (Google Flow): ondula no lugar e, no golpe, sopra fogo.

@@ -31,7 +31,7 @@ ROSADO = {'casa': (0.22, 8), 'museu': (0.22, 8), 'lanterna': (1.0, 20)}
 # Figuras cujas partes soltas e pequenas viram uma figura própria, animada à parte.
 SEPARAR = {'colmeia': 'abelhinha'}
 # Retratos para as listas, tirados do primeiro quadro das folhas de animação ou de poses.
-RETRATOS = {'galinha': 'anim', 'vaca': 'anim', 'ovelha': 'anim', 'cao': 'poses'}
+RETRATOS = {'galinha': 'anim', 'vaca': 'anim', 'ovelha': 'anim', 'chacal': 'anim'}
 
 raiz = Path(__file__).resolve().parent.parent
 

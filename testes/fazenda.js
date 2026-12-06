@@ -88,28 +88,28 @@ Object.values(F.ANIMAIS).forEach((a) => assert(F.PRODUTOS[a.produto].venda > F.P
 /* Evoluções: custo, espera, conclusão e efeitos */
 const n = novoEstado(100000);
 F.criar(n, agora);
-assert.deepStrictEqual(n.fazenda.bichos, { galo: { n: 1 } });
+assert.deepStrictEqual(n.fazenda.bichos, { onca: { n: 1 } });
 assert.strictEqual(F.TEMPOS.length, F.MAX_NIVEL - 1);
 assert.strictEqual(F.TEMPOS[0], MIN);
 assert.strictEqual(F.TEMPOS[13], 8 * 60 * MIN);
 assert.deepStrictEqual([1, 4, 5, 9, 10, 14, 15].map(F.aparencia), [0, 0, 1, 1, 2, 2, 3]);
-assert(!F.evoluir(n, 'bicho', 'touro', agora).ok, 'Não capturado');
+assert(!F.evoluir(n, 'bicho', 'golem', agora).ok, 'Não capturado');
 assert(!F.evoluir(n, 'cultura', 'abobora', agora).ok, 'Plantação ainda não liberada');
 assert(!F.evoluir(n, 'item', '1,1', agora).ok, 'Lotes não evoluem; a plantação, sim');
-assert(F.evoluir(n, 'bicho', 'galo', agora).ok);
-assert(!F.evoluir(n, 'bicho', 'galo', agora).ok, 'Uma obra por vez');
-assert.strictEqual(n.vila.folhas, 100000 - 80);
+assert(F.evoluir(n, 'bicho', 'onca', agora).ok);
+assert(!F.evoluir(n, 'bicho', 'onca', agora).ok, 'Uma obra por vez');
+assert.strictEqual(n.vila.folhas, 100000 - F.custoDoNivel(F.PERSONAGENS.onca.base, 1));
 assert.strictEqual(F.concluirObras(n, agora + MIN - 1).length, 0);
-assert.deepStrictEqual(F.concluirObras(n, agora + MIN), [{ tipo: 'bicho', id: 'galo', nivel: 2, nome: 'Galo' }]);
+assert.deepStrictEqual(F.concluirObras(n, agora + MIN), [{ tipo: 'bicho', id: 'onca', nivel: 2, nome: 'Onça Noturna' }]);
 let t = agora;
 for (let i = 2; i < F.MAX_NIVEL; i++) {
   assert(F.evoluir(n, 'item', '0,0', t).ok === true || i > 2);
-  assert(F.evoluir(n, 'bicho', 'galo', t).ok, 'Nível ' + i);
+  assert(F.evoluir(n, 'bicho', 'onca', t).ok, 'Nível ' + i);
   t += 24 * 60 * MIN;
   F.concluirObras(n, t);
 }
-assert.strictEqual(n.fazenda.bichos.galo.n, 15);
-assert(!F.evoluir(n, 'bicho', 'galo', t).ok, 'Nível máximo');
+assert.strictEqual(n.fazenda.bichos.onca.n, 15);
+assert(!F.evoluir(n, 'bicho', 'onca', t).ok, 'Nível máximo');
 assert.strictEqual(F.fator(15), 2.4000000000000004);
 /* Vitória na Arena: a obra adianta 30 minutos */
 n.fazenda.lotes['0,0'].n = 9;
@@ -132,8 +132,45 @@ assert.strictEqual(n.fazenda.lotes['2,2'].d, Math.round(MIN * 0.97));
 assert.strictEqual(F.tempoDoAnimal({ t: 'animal', a: 'galinha', n: 11 }), 3 * MIN);
 /* Fazendas anteriores à captura conservam os animais que já usavam */
 const antiga = novoEstado();
-Object.assign(antiga.fazenda, { criada: true, xp: 70, lotes: { '0,0': { t: 'defesa', e: 'cao' } } });
+Object.assign(antiga.fazenda, { criada: true, xp: 70, lotes: { '0,0': { t: 'defesa', e: 'chacal' } } });
 F.criar(antiga, agora);
-assert.deepStrictEqual(Object.keys(antiga.fazenda.bichos), ['galo', 'cabra', 'falcao', 'cao']);
+assert.deepStrictEqual(Object.keys(antiga.fazenda.bichos), ['onca', 'jacare', 'harpia', 'chacal']);
+
+/* Reforma dos animais: galo, cabra, falcão, touro e cão de guarda viram folhas, uma só vez. */
+const velho = novoEstado(1000);
+velho.mochila = { itens: { garra: { em: 'galo' }, colete: { em: 'harpia' } } };
+Object.assign(velho.fazenda, {
+  criada: true, lotes: { '0,0': { t: 'defesa', e: 'cao' }, '1,0': { t: 'defesa', e: 'torre' } },
+  bichos: { galo: { n: 3 }, cabra: { n: 1 }, touro: { n: 2, o: agora + 1 }, onca: { n: 4 }, cao: { n: 1 } }, captura: { selvagem: 'falcao' }
+});
+const feito = F.reformular(velho);
+const esperado = 5 * 280 + [['galo', 3, false], ['cabra', 1, false], ['touro', 2, true], ['cao', 1, false]]
+  .reduce((s, [id, nivel, obra]) => s + (obra ? F.custoDoNivel(F.ANTIGOS[id], nivel) : 0) + Array.from({ length: nivel - 1 }, (_, k) => F.custoDoNivel(F.ANTIGOS[id], k + 1)).reduce((a, b) => a + b, 0), 0) - 280;
+assert.strictEqual(feito.folhas, esperado);
+assert.strictEqual(velho.vila.folhas, 1000 + esperado);
+assert.deepStrictEqual(Object.keys(velho.fazenda.bichos), ['onca'], 'Somente os animais novos permanecem');
+assert.strictEqual(velho.mochila.itens.garra.em, '', 'O item equipado volta à mochila');
+assert.strictEqual(velho.mochila.itens.colete.em, 'harpia');
+assert.deepStrictEqual(Object.keys(velho.fazenda.lotes), ['1,0'], 'O cão de guarda sai da fazenda');
+assert.strictEqual(velho.fazenda.captura.selvagem, '');
+assert.deepStrictEqual(JSON.parse(velho.fazenda.avisoReforma).removidos, ['galo', 'cabra', 'touro', 'cao']);
+assert.strictEqual(JSON.parse(velho.fazenda.avisoReforma).onca, false);
+assert.strictEqual(F.reformular(velho), null, 'A reforma ocorre uma só vez');
+assert.strictEqual(velho.vila.folhas, 1000 + esperado);
+/* Quem só tinha animais antigos recebe a onça; quem tinha o cão e o chacal fica com o chacal na defesa. */
+const so = novoEstado(0);
+Object.assign(so.fazenda, { criada: true, lotes: { '0,0': { t: 'defesa', e: 'cao' } }, bichos: { galo: { n: 1 }, chacal: { n: 2 } } });
+F.reformular(so);
+assert.deepStrictEqual(so.fazenda.lotes['0,0'], { t: 'defesa', e: 'chacal' });
+const vazio = novoEstado(0);
+Object.assign(vazio.fazenda, { criada: true, bichos: { galo: { n: 1 } } });
+F.reformular(vazio);
+assert.deepStrictEqual(vazio.fazenda.bichos, { onca: { n: 1 } });
+assert.strictEqual(JSON.parse(vazio.fazenda.avisoReforma).onca, true);
+const limpo = novoEstado(50);
+Object.assign(limpo.fazenda, { criada: true, bichos: { onca: { n: 2 } } });
+assert.strictEqual(F.reformular(limpo), null);
+assert.strictEqual(limpo.vila.folhas, 50);
+assert(limpo.fazenda.reformulada && !limpo.fazenda.avisoReforma);
 
 console.log('Fazenda: tudo certo.');

@@ -59,11 +59,6 @@
   const ACELERA_POR_VITORIA = 30 * MIN;
   /* Animais de batalha: conseguidos somente por captura (ver js/batalha-regras.js). "base": custo da primeira evolução. */
   const PERSONAGENS = {
-    galo: { nome: 'Galo', base: 80 },
-    cabra: { nome: 'Cabra', fem: true, base: 120 },
-    falcao: { nome: 'Falcão', base: 160 },
-    touro: { nome: 'Touro', base: 240 },
-    cao: { nome: 'Cão de guarda', base: 120 },
     harpia: { nome: 'Harpia', fem: true, base: 280 },
     boitata: { nome: 'Boitatá', base: 280 },
     onca: { nome: 'Onça Noturna', fem: true, base: 280 },
@@ -88,8 +83,8 @@
   /* Protegem a fazenda nas batalhas. "limite": quantidade permitida em cada nível. */
   const DEFESAS = {
     cerca: { icone: '🚧', nome: 'Cerca', nivel: 1, custo: 30, vida: 420, muro: true, limite: (n) => 4 + 2 * n, dica: 'barra os animais' },
-    cao: { icone: '🐕', nome: 'Cão de guarda', nivel: 1, custo: 0, bicho: true, vida: 380, dano: 20, ritmo: 0.8, alcance: 1.8, limite: (n) => 1 + Math.floor(n / 3), dica: 'morde quem se aproxima' },
-    torre: { icone: '🗼', nome: 'Torre de vigia', nivel: 3, custo: 700, vida: 500, dano: 26, ritmo: 0.9, alcance: 2.8, antiaerea: true, limite: (n) => Math.floor((n - 1) / 2), dica: 'alcança o falcão' },
+    chacal: { icone: '🐺', nome: 'Chacal guardião', nivel: 1, custo: 0, bicho: true, vida: 380, dano: 20, ritmo: 0.8, alcance: 1.8, limite: (n) => 1 + Math.floor(n / 3), dica: 'fere quem se aproxima' },
+    torre: { icone: '🗼', nome: 'Torre de vigia', nivel: 3, custo: 700, vida: 500, dano: 26, ritmo: 0.9, alcance: 2.8, antiaerea: true, limite: (n) => Math.floor((n - 1) / 2), dica: 'alcança a harpia' },
     canhao: { icone: '💣', nome: 'Canhão de abóboras', nivel: 5, custo: 2200, vida: 600, dano: 50, ritmo: 1.8, alcance: 3.2, area: 0.9, limite: (n) => Math.floor((n - 3) / 2), dica: 'atinge vários de uma vez' }
   };
   const limiteDeDefesa = (id, nivel) => (DEFESAS[id] && nivel >= DEFESAS[id].nivel ? Math.max(0, DEFESAS[id].limite(nivel)) : 0);
@@ -118,13 +113,13 @@
   }
 
   /* ---------- Criação ---------- */
-  /* Todos começam com o galo. Fazendas anteriores à captura mantêm os animais que já podiam usar. */
+  /* Todos começam com a onça. Fazendas anteriores à captura mantêm os animais que já podiam usar. */
   function iniciais(f) {
-    const bichos = { galo: { n: 1 } };
+    const bichos = { onca: { n: 1 } };
     if (!f.criada) return bichos;
     const n = nivelDe(f.xp);
-    [['cabra', 2], ['falcao', 3], ['touro', 4]].forEach(([id, minimo]) => { if (n >= minimo) bichos[id] = { n: 1 }; });
-    if (Object.values(f.lotes || {}).some((i) => i.t === 'defesa' && i.e === 'cao')) bichos.cao = { n: 1 };
+    [['jacare', 2], ['harpia', 3], ['golem', 4]].forEach(([id, minimo]) => { if (n >= minimo) bichos[id] = { n: 1 }; });
+    if (Object.values(f.lotes || {}).some((i) => i.t === 'defesa' && i.e === 'chacal')) bichos.chacal = { n: 1 };
     return bichos;
   }
 
@@ -399,12 +394,51 @@
     return andando.length;
   }
 
+  /* ---------- Reforma dos animais (06/12/2026) ----------
+     O galo, a cabra, o falcão, o touro e o cão de guarda deixaram o jogo. Cada um é trocado por folhas: o
+     preço de captura de hoje mais tudo o que foi gasto nas evoluções dele. Os itens equipados voltam à
+     mochila. Quem ficar sem nenhum animal recebe a onça. Roda uma só vez por registro (f.reformulada). */
+  const ANTIGOS = { galo: 80, cabra: 120, falcao: 160, touro: 240, cao: 120 };
+  const CAPTURA_NA_REFORMA = 280;
+  const gastoComEvolucoes = (base, n, emObra) => {
+    let total = emObra ? custoDoNivel(base, n) : 0;
+    for (let k = 1; k < n; k++) total += custoDoNivel(base, k);
+    return total;
+  };
+  function reformular(estado) {
+    const f = estado.fazenda;
+    if (!f || f.reformulada) return null;
+    f.reformulada = true;
+    const bichos = f.bichos && typeof f.bichos === 'object' ? f.bichos : (f.bichos = {});
+    const removidos = Object.keys(ANTIGOS).filter((id) => Object.prototype.hasOwnProperty.call(bichos, id));
+    let folhas = 0;
+    removidos.forEach((id) => {
+      const b = bichos[id] || {};
+      folhas += CAPTURA_NA_REFORMA + gastoComEvolucoes(ANTIGOS[id], nivelDoItem(b), !!Number(b.o));
+      delete bichos[id];
+      const itens = estado.mochila && estado.mochila.itens;
+      if (itens) Object.keys(itens).forEach((i) => { if (itens[i] && itens[i].em === id) itens[i].em = ''; });
+    });
+    if (f.captura && ANTIGOS[f.captura.selvagem] !== undefined) f.captura.selvagem = '';
+    /* O cão de guarda posto na fazenda dá lugar ao chacal guardião, se o jogador o tiver; senão, o lote fica vazio. */
+    Object.keys(f.lotes || {}).forEach((k) => {
+      const i = f.lotes[k];
+      if (i && i.t === 'defesa' && i.e === 'cao') { if (Object.prototype.hasOwnProperty.call(bichos, 'chacal')) i.e = 'chacal'; else delete f.lotes[k]; }
+    });
+    const deuOnca = !Object.keys(bichos).length && removidos.length > 0;
+    if (deuOnca) bichos.onca = { n: 1 };
+    if (!removidos.length) return null;
+    if (estado.vila) estado.vila.folhas = (Number(estado.vila.folhas) || 0) + folhas;
+    f.avisoReforma = JSON.stringify({ folhas, removidos, onca: deuOnca });
+    return { folhas, removidos };
+  }
+
   const Fazenda = {
     PRODUTOS, CULTURAS, ANIMAIS, ENFEITES, DEFESAS, AREAS, CUSTO_LOTE, MAX_ADUBO, ADUBO_POR_VITORIA, limiteDeDefesa, quantasDefesas,
     MAX_NIVEL, TEMPOS, ACELERA_POR_VITORIA, PERSONAGENS, nivelDoItem, fator, aparencia, custoDoNivel, temBicho,
     tempoDoAnimal, nivelDaCultura, tempoDaCultura, vendaDe, evolucao, evoluir, concluirObras, acelerar,
     xpDoNivel, nivelDe, nivel, area, dentro, situacao, acaoDe, prontos, valorDeVenda,
-    criar, plantar, colher, regar, adubar, alimentar, cuidar, construir, mover, remover, vender, expandir, darAdubo
+    reformular, ANTIGOS, criar, plantar, colher, regar, adubar, alimentar, cuidar, construir, mover, remover, vender, expandir, darAdubo
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Fazenda;
   else raiz.Fazenda = Fazenda;

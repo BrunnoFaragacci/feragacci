@@ -290,13 +290,7 @@ button, a, label { touch-action: manipulation; }
 @keyframes jorro { 0% { opacity: 1; transform: translate(0, 0); } 40% { opacity: 1; transform: translate(calc(var(--dx) * .55), -9px); } 100% { opacity: 0; transform: translate(var(--dx), 22px); } }
 /* Defesas */
 .defesa { transform-origin: 0 11px; }
-.defesa.cao { animation: arfar 1.3s ease-in-out infinite; }
-/* Cão de guarda: de tempos em tempos abana a cauda (alterna as duas primeiras poses). */
-[class*="pose-cao"] image { animation: abanar 2.6s step-end infinite; }
-@keyframes abanar {
-  0%, 55%, 71%, 87% { transform: translateX(0); }
-  63%, 79%, 95% { transform: translateX(calc(var(--l) * -1)); }
-}
+.defesa.chacal { animation: arfar 1.3s ease-in-out infinite; }
 /* Atrasos diferentes, para que os vizinhos não se movam juntos. */
 .itens > g:nth-child(3n) :is(.ator-corpo, .abelha, .figura.balanca, .defesa) { animation-delay: -1.7s; }
 .itens > g:nth-child(3n+1) :is(.ator-corpo, .figura.balanca, .defesa) { animation-delay: -2.9s; }
@@ -546,9 +540,6 @@ body.na-fazenda .ind.verde { display: none; }
 /* Movimento dos animais: respiração parado, galope em marcha e batida de asas. */
 .bt-corpo { transform-origin: 0 11px; animation: arfar 1.6s ease-in-out var(--atraso, 0s) infinite; }
 .andando .bt-corpo { animation: marcha .44s linear var(--atraso, 0s) infinite; }
-.bt-cabra.andando .bt-corpo { animation-duration: .5s; }
-.bt-touro.andando .bt-corpo { animation-duration: .66s; }
-.bt-falcao .bt-corpo, .bt-falcao.andando .bt-corpo { transform-origin: 0 -45px; animation: asas .46s ease-in-out var(--atraso, 0s) infinite; }
 .bt-golpe { transform-origin: 0 11px; }
 .bt-itens [data-alvo], .bt-estouro, .bt-fumaca { transform-origin: 0 8px; }
 @keyframes marcha {
@@ -570,7 +561,7 @@ body.na-fazenda .ind.verde { display: none; }
 .bt-vida .avanco { fill: #ffd83d; }
 .bt-animais .bt-vida .avanco { fill: #58cc02; }
 .bt-tiro { stroke: #5d3a1a; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 8 7; }
-.bt-tiro.cao { stroke: #ff4b4b; }
+.bt-tiro.chacal { stroke: #ff4b4b; }
 .bt-dica { margin: 0; text-align: center; color: var(--texto-fraco); }
 .bt-tropas { justify-content: center; }
 .bt-tropas .cartela img { display: block; width: 56px; height: 56px; object-fit: contain; }
@@ -863,13 +854,6 @@ e-s { display: inline-block; width: 1.35em; height: 1.35em; margin: -.15em 0; ve
 .it-cartao { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
 .it-cartao > div { min-width: 10rem; }
 .it-maximo { font-weight: 900; font-size: .8rem; }
-.it-fusao { display: flex; flex-direction: column; align-items: center; gap: .4rem; text-align: center; }
-.it-fusao p { margin: 0; }
-.it-origem { display: flex; align-items: center; justify-content: center; gap: .8rem; }
-.it-origem figure { margin: 0; }
-.it-origem .personagem { width: 6.5rem; height: 5.5rem; }
-.it-origem small { display: block; color: var(--texto-fraco); }
-.it-nova .personagem { width: min(100%, 18rem); height: 11rem; }
 .it-acoes { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
 .it-tier, .it-cartao small.it-tier { display: inline-block; padding: 0 .45rem; border: 1px solid var(--tier); border-radius: 99px; background: color-mix(in srgb, var(--tier) 20%, transparent); color: var(--texto); font-size: .68rem; font-style: normal; font-weight: 900; line-height: 1.5; white-space: nowrap; }
 .it-tier.t1 { --tier: #8f9aa6; }

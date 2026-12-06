@@ -67,6 +67,8 @@
         criada: false, area: 0, xp: 0, adubo: 3, lotes: {}, celeiro: {},
         /* "bichos": animais de batalha capturados e os seus níveis. "culturas": níveis das plantações. */
         bichos: {}, culturas: {}, captura: { selvagem: '' },
+        /* Reforma dos animais (ver Fazenda.reformular): feita uma só vez; "avisoReforma" guarda o aviso a mostrar. */
+        reformulada: false, avisoReforma: '',
         /* Batalhas (ver js/batalha-regras.js). "ultimo": último ataque recebido já descontado. */
         guerra: { folego: 3, desde: 0, ultimo: 0, vitorias: 0, rivais: {} }
       },
@@ -103,7 +105,17 @@
     if (objeto(dados) && dados.moedas === undefined && typeof dados.gemas === 'number') dados = Object.assign({}, dados, { moedas: dados.gemas });
     const r = mesclar(estadoInicial(), dados);
     if (objeto(dados)) ANTIGOS.forEach((k) => { if (dados[k] !== undefined) r[k] = dados[k]; });
+    if (window.Fazenda) window.Fazenda.reformular(r);
     return r;
+  }
+
+  /* Antes da reforma dos animais, guarda no aparelho uma cópia dos dados que ainda os têm. */
+  const temAnimaisAntigos = (d) => !!window.Fazenda && objeto(d) && objeto(d.fazenda) && !d.fazenda.reformulada && objeto(d.fazenda.bichos) &&
+    Object.keys(window.Fazenda.ANTIGOS).some((id) => Object.prototype.hasOwnProperty.call(d.fazenda.bichos, id));
+  function copiaDaReforma(chave, dados) {
+    if (!temAnimaisAntigos(dados)) return false;
+    if (!ler(chave + '.copia-reforma')) gravar(chave + '.copia-reforma', JSON.stringify(dados));
+    return true;
   }
 
   /* Cada conta tem a sua cópia no aparelho; sem conta, usa-se a chave original. */
@@ -120,11 +132,16 @@
 
   BL.carregar = function (id) {
     perfil = id || null;
-    const salvo = ler(chaveDe(perfil));
+    const salvo = ler(chaveDe(perfil)), reformou = copiaDaReforma(chaveDe(perfil), salvo);
     BL.estado = normalizar(salvo);
     gravado = salvo ? JSON.stringify(BL.estado) : '';
     /* Progresso anterior à vila: grava já, para o relógio da produção não reiniciar a cada abertura. */
     if (salvo && !salvo.vila) gravar(chaveDe(perfil), gravado);
+    /* A reforma dos animais também é gravada na hora e, havendo conta, enviada ao servidor. */
+    if (reformou) {
+      gravar(chaveDe(perfil), gravado);
+      if (perfil) BL.definirMeta(Object.assign(BL.meta(), { pendente: true }));
+    }
   };
   BL.salvar = function () {
     /* No modo game master, repõe os saldos e encerra as esperas antes de gravar (ver js/mestre.js). */
@@ -184,7 +201,9 @@
 
   /* Aplica dados vindos do servidor. Com "unirAoAtual", combina-os com o que há no aparelho. */
   BL.receber = function (dados, unirAoAtual, enviar) {
+    const reformou = copiaDaReforma(chaveDe(perfil), dados);
     const recebido = normalizar(dados);
+    if (reformou) enviar = true;
     BL.estado = unirAoAtual ? BL.unir(BL.estado, recebido) : recebido;
     const texto = JSON.stringify(BL.estado);
     gravado = texto;
@@ -195,6 +214,7 @@
   BL.importar = function (texto) {
     const dados = JSON.parse(texto);
     if (!objeto(dados) || dados.v !== 1 || !objeto(dados.vila)) throw new Error('Arquivo inválido');
+    if (temAnimaisAntigos(dados)) gravar(chaveDe(perfil) + '.copia-reforma', JSON.stringify(dados));
     BL.estado = normalizar(dados);
     BL.atualizarDia();
     BL.salvar();

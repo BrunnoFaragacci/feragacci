@@ -198,6 +198,28 @@
     else if (!precisa && marca) marca.remove();
   };
 
+  /* Aviso único da reforma dos animais: o que foi trocado por folhas e para onde foram os itens equipados. */
+  let avisando = false;
+  async function avisarReforma() {
+    const f = BL.estado.fazenda;
+    if (avisando || !f.avisoReforma) return;
+    let a;
+    try { a = JSON.parse(f.avisoReforma); } catch (e) { a = null; }
+    if (!a || !Array.isArray(a.removidos)) { f.avisoReforma = ''; BL.salvar(); return; }
+    avisando = true;
+    const nomes = { galo: 'Galo', cabra: 'Cabra', falcao: 'Falcão', touro: 'Touro', cao: 'Cão de guarda' };
+    await BL.dialogo({
+      titulo: 'Reforma dos animais',
+      texto: 'Saíram do jogo: ' + a.removidos.map((id) => nomes[id] || id).join(', ') + '. No lugar deles chegaram novos Feramons. ' +
+        'Como compensação, você recebeu ' + BL.vila.formatar(Number(a.folhas) || 0) + ' folhas, que equivalem ao preço da captura e a tudo o que foi gasto nas evoluções. ' +
+        'Os itens equipados voltaram à Mochila.' + (a.onca ? ' Como a coleção ficou vazia, a Onça Noturna foi acrescentada a ela.' : ''),
+      botoes: [{ rotulo: 'Entendi', valor: true }]
+    });
+    f.avisoReforma = '';
+    avisando = false;
+    BL.salvar();
+  }
+
   /* Com "doInicio", a tela é posicionada como na primeira abertura. */
   BL.desenhar = function (doInicio) {
     const r = rota(), mudou = doInicio || location.hash !== enderecoDesenhado, rolagem = window.scrollY;
@@ -217,6 +239,7 @@
       enderecoDesenhado = location.hash;
       window.scrollTo(0, 0);
     } else window.scrollTo(0, rolagem);
+    if (BL.estado.fazenda.avisoReforma) setTimeout(avisarReforma, 300);
   };
 
   async function comprarItem(id) {

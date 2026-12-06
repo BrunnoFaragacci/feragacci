@@ -30,9 +30,8 @@ function demonstrar(id, golpe, s = 3) {
 }
 
 const donoDe = (golpe) => Object.keys(D.TRANSFORMACOES).find((id) => D.TRANSFORMACOES[id].especial === golpe);
-const casos = D.APRENDIVEIS.map((g) => ['galo', g]).concat(Object.keys(D.TRANSFORMACOES).map((id) => [id, D.TRANSFORMACOES[id].especial]),
-  Object.keys(D.TRANSFORMACOES).map((id) => [id, 'transformacao']), Object.keys(D.TRANSFORMACOES).map((id) => [id, 'clones']),
-  D.FUSOES.galcao.golpes.map((g) => ['galcao', g]));
+const casos = D.APRENDIVEIS.map((g) => ['onca', g]).concat(Object.keys(D.TRANSFORMACOES).map((id) => [id, D.TRANSFORMACOES[id].especial]),
+  Object.keys(D.TRANSFORMACOES).map((id) => [id, 'transformacao']), Object.keys(D.TRANSFORMACOES).map((id) => [id, 'clones']));
 
 const falhas = [];
 casos.forEach(([id, golpe]) => {

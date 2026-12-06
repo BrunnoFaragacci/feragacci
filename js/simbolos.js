@@ -22,9 +22,8 @@
       'item-folha': '🍃', 'item-brilho': '✨', muda: '🌱', 'item-cenoura': '🥕', 'item-trigo': '🌾', 'item-milho': '🌽', 'item-batata': '🥔', 'item-tomate': '🍅',
       'item-morango': '🍓', 'item-girassol': '🌻', 'item-abobora': '🎃', 'item-ovo': '🥚', 'item-leite': '🥛', 'item-la': '🧶', 'item-mel': '🍯', galinha: '🐔',
       vaca: '🐄', ovelha: '🐑', colmeia: '🐝', flor: '🌷', arvore: '🌳', pinheiro: '🌲', lanterna: '🏮', barraca: '⛺', fonte: '⛲', estatua: '🗿', casa: '🏡',
-      cerca: '🚧', cao: '🐕', torre: '🗼', canhao: '💣', quiosque: '🧃', livraria: '📚', escola: '🏫', museu: '🏛', foguete: '🚀'
-    },
-    '': { galo: '🐓', cabra: '🐐', falcao: '🦅', touro: '🐂' }
+      cerca: '🚧', torre: '🗼', canhao: '💣', quiosque: '🧃', livraria: '📚', escola: '🏫', museu: '🏛', foguete: '🚀'
+    }
   };
 
   /* emoji (sem o seletor de apresentação U+FE0F) -> arquivo */

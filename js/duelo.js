@@ -29,8 +29,6 @@
     salto: ['220,252,231', '#86efac', 'desvio'], turbilhao: ['253,186,116', '#fb923c', 'vento'], orbes: ['233,213,255', '#d8b4fe', 'orbe'],
     drenar: ['254,205,211', '#fda4af', 'dreno'], esfera: ['196,181,253', '#c4b5fd', 'mente'], psiquico: ['251,207,232', '#f9a8d4', 'mente'],
     telecinese: ['245,208,254', '#f0abfc', 'mente'], tempestade: ['231,229,228', '#e7e5e4', 'vento'], transformacao: ['254,240,138', '#fde047', 'evolucao'],
-    sopro: ['253,186,116', '#fb923c', 'fogo'], nevasca: ['207,250,254', '#a5f3fc', 'gelo'], trovoada: ['254,240,138', '#fde047', 'raio'],
-    meteoros: ['254,202,202', '#fca5a5', 'vento'], matilha: ['233,213,255', '#d8b4fe', 'orbe'],
     tronco: ['231,196,150', '#fcd34d', 'terra'], espirito: ['187,247,208', '#86efac', 'cura'], grito: ['254,202,202', '#fca5a5', 'grito'],
     tornado: ['226,232,240', '#e2e8f0', 'vento'], reflexo: ['224,242,254', '#bae6fd', 'espelho'], flechas: ['254,243,199', '#fde68a', 'vento'],
     veneno: ['190,242,100', '#bef264', 'jato'], barril: ['253,215,170', '#fdba74', 'pedras'], anzol: ['226,232,240', '#e2e8f0', 'desvio'],
@@ -51,7 +49,7 @@
     '<circle cx="40" cy="-60" r="29" fill="#fbcfe8"/><ellipse cx="58" cy="-52" rx="15" ry="12" fill="#f472b6"/></g>' +
     '<g fill="#500724"><circle cx="34" cy="-70" r="4"/><circle cx="52" cy="-72" r="4"/><circle cx="53" cy="-52" r="2.6"/><circle cx="64" cy="-52" r="2.6"/></g></g>';
   /* Nomes femininos, para dizer "dupla" ou "duplo" quando as cópias repetem o golpe. */
-  const FEMININOS = ['fogo', 'gelo', 'pedras', 'descarga', 'escavar', 'orbes', 'esfera', 'telecinese', 'tempestade', 'nevasca', 'trovoada', 'meteoros', 'matilha', 'flechas', 'veneno', 'disparada', 'porquinho', 'trombadagua', 'pancada', 'laminagiratoria', 'mare', 'cristais', 'erupcao'];
+  const FEMININOS = ['fogo', 'gelo', 'pedras', 'descarga', 'escavar', 'orbes', 'esfera', 'telecinese', 'tempestade', 'flechas', 'veneno', 'disparada', 'porquinho', 'trombadagua', 'pancada', 'laminagiratoria', 'mare', 'cristais', 'erupcao'];
   /* Golpes que arremessam o alvo. */
   const ARREMESSAM = ['pedras', 'salto', 'escavar', 'tempestade'];
   const forma = (tipo) => G[tipo].forma;
@@ -85,8 +83,8 @@
 
   /* ---------- Escolha do animal e dos golpes ---------- */
   const meus = () => Object.keys(D.LUTADORES).filter((id) => F.temBicho(BL.estado, id));
-  const nivelDe = (id) => (D.FUSOES[id] ? F.MAX_NIVEL : F.nivelDoItem(BL.estado.fazenda.bichos[id]));
-  const nomeDe = (id) => (D.FUSOES[id] || F.PERSONAGENS[id]).nome;
+  const nivelDe = (id) => F.nivelDoItem(BL.estado.fazenda.bichos[id]);
+  const nomeDe = (id) => F.PERSONAGENS[id].nome;
   const sabidosDe = (id) => T.conhecidos(BL.estado.fazenda.bichos[id], id);
   const golpesDe = (id) => D.validarGolpes(BL.estado.fazenda.bichos[id].g, sabidosDe(id), nivelDe(id));
   const vagasDe = (id) => D.vagas(nivelDe(id));
@@ -307,12 +305,10 @@
     duelo.pedido = requestAnimationFrame(quadro);
   }
 
-  /* aoSair: chamado quando o combate livre é encerrado. "id" pode ser o de uma fusão. */
+  /* aoSair: chamado quando o combate livre é encerrado. */
   function treinar(id, aoSair) {
-    const fusao = D.FUSOES[id];
-    if (duelo || !(fusao ? D.podeFundir(BL.estado, id) : F.temBicho(BL.estado, id))) return;
-    const tela = criarTela('Combate livre', fusao ? 'Teste de fusão: ' + fusao.nome : 'Combate livre',
-      (fusao ? 'Golpes herdados dos dois Feramons' : 'Todos os golpes liberados') + ' e energia sem fim. Nada é gasto.');
+    if (duelo || !F.temBicho(BL.estado, id)) return;
+    const tela = criarTela('Combate livre', 'Combate livre', 'Todos os golpes liberados e energia sem fim. Nada é gasto.');
     tela.classList.add('livre');
     duelo = { tela, modo: 'treino', eu: 0, animal: id, treino: 'boneco', aoSair, d: null };
     recomecar();

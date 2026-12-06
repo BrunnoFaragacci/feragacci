@@ -22,7 +22,7 @@
   }
 
   /* Há Feramons que lutam somente nos duelos: não atacam nem defendem fazendas. */
-  const soDuelos = (id) => id !== 'cao' && !B.TROPAS[id];
+  const soDuelos = (id) => id !== 'chacal' && !B.TROPAS[id];
 
   /* O que melhora com o próximo nível: [rótulo, valor no nível n]. */
   function atributos(tipo, id) {
@@ -31,7 +31,7 @@
     }
     if (tipo === 'bicho') {
       if (soDuelos(id)) return [['Vida', (n) => num(window.Duelo.atributos(id, n).vida)], ['Força', (n) => dec(window.Duelo.atributos(id, n).golpe)]];
-      const t = id === 'cao' ? F.DEFESAS.cao : B.TROPAS[id];
+      const t = id === 'chacal' ? F.DEFESAS.chacal : B.TROPAS[id];
       return [['Vida', (n) => num(t.vida * F.fator(n))], ['Força', (n) => dec(t.dano * F.fator(n))]];
     }
     const item = BL.estado.fazenda.lotes[id];
@@ -90,7 +90,7 @@
     return '<div class="cartao captura">' + corpo + '</div>';
   }
 
-  const papelDe = (id) => (id === 'cao' ? 'Defende a fazenda' : soDuelos(id) ? 'Duela' : 'Ataca');
+  const papelDe = (id) => (id === 'chacal' ? 'Defende a fazenda' : soDuelos(id) ? 'Duela' : 'Ataca');
 
   /* A coleção mostra somente o essencial; o restante fica na ficha de cada animal. */
   function colecao() {

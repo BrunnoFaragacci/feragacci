@@ -90,8 +90,8 @@
   }
 
   const estagio = (s) => (s.tipo === 'crescendo' ? (s.parte < 0.35 ? 'muda' : 'broto') : s.tipo);
-  /* O cão de guarda usa o nível da coleção; os demais itens, o próprio. */
-  const dadosDoNivel = (item) => (item.t === 'defesa' && item.e === 'cao' ? (faz().bichos || {}).cao : item);
+  /* O chacal guardião usa o nível da coleção; os demais itens, o próprio. */
+  const dadosDoNivel = (item) => (item.t === 'defesa' && item.e === 'chacal' ? (faz().bichos || {}).chacal : item);
   const ehCerca = (item) => !!item && item.t === 'defesa' && item.e === 'cerca';
   function sentido(chave) {
     const [x, y] = chave.split(',').map(Number), a = F.area(BL.estado);

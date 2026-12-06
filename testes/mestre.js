@@ -31,7 +31,7 @@ Object.keys(I.ITENS).forEach((id) => assert(I.nivelDe(e, id) === I.MAX_NIVEL && 
 assert(A.BOTS.every((_, n) => A.liberado(e, n)));
 
 /* Todas as defesas, animais e plantações podem ser colocados. */
-assert(F.construir(e, '0,1', 'animal', 'abelha', AGORA).ok && F.construir(e, '0,2', 'defesa', 'cao', AGORA).ok &&
+assert(F.construir(e, '0,1', 'animal', 'abelha', AGORA).ok && F.construir(e, '0,2', 'defesa', 'chacal', AGORA).ok &&
   F.construir(e, '0,3', 'defesa', 'canhao', AGORA).ok && F.plantar(e, '3,3', 'abobora', AGORA).ok);
 
 /* Sem esperas: plantio, produção, obra, treino e vila ficam prontos na hora. */
@@ -51,9 +51,9 @@ M.manter(e, AGORA + 1000);
 assert.strictEqual(e.vila.mexido, mexido, 'A manutenção não conta como uso');
 
 /* Quem usa cada item é preservado, e liberar de novo não muda o resultado. */
-assert(I.equipar(e, 'espada', 'galo', AGORA));
+assert(I.equipar(e, 'espada', 'onca', AGORA));
 const antes = JSON.stringify(M.liberar(e, AGORA + 2000));
 assert.strictEqual(JSON.stringify(M.liberar(e, AGORA + 2000)), antes);
-assert.strictEqual(I.donoDe(e, 'espada'), 'galo');
+assert.strictEqual(I.donoDe(e, 'espada'), 'onca');
 
 console.log('Game master: tudo certo.');

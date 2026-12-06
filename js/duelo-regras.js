@@ -16,11 +16,6 @@
 
   /* Atributos no nível 1. Mais próximos entre si do que no ataque às fazendas, para que todos sirvam. */
   const LUTADORES = {
-    galo: { vida: 380, golpe: 17, ritmo: 0.9, vel: 190 },
-    cabra: { vida: 410, golpe: 17.5, ritmo: 1, vel: 175 },
-    falcao: { vida: 410, golpe: 17.6, ritmo: 0.9, vel: 225, voa: true },
-    touro: { vida: 435, golpe: 18.4, ritmo: 1.1, vel: 155 },
-    cao: { vida: 380, golpe: 17, ritmo: 0.9, vel: 200 },
     /* Lutam somente nos duelos: não atacam fazendas. */
     harpia: { vida: 385, golpe: 17.2, ritmo: 0.95, vel: 205, voa: true },
     boitata: { vida: 390, golpe: 17.3, ritmo: 1, vel: 190, voa: true },
@@ -35,19 +30,6 @@
     golem: { vida: 440, golpe: 17.8, ritmo: 1.15, vel: 150 },
     komodo: { vida: 400, golpe: 17.3, ritmo: 1, vel: 175 }
   };
-  /* ---------- Fusão (em teste) ---------- */
-  /* Dois Feramons no nível máximo formam um terceiro, usado somente no combate livre: nada é gasto. Os
-     atributos são a média dos dois, com 10% a mais; os golpes, herdados de ambos. Não se transforma. */
-  const FUSOES = { galcao: { nome: 'Galcão', de: ['galo', 'falcao'], golpes: ['fogo', 'raio', 'clones'] } };
-  const BONUS_DA_FUSAO = 1.1;
-  const FICHAS_DE_FUSAO = Object.fromEntries(Object.entries(FUSOES).map(([id, x]) => {
-    const [a, b] = x.de.map((origem) => LUTADORES[origem]), media = (k) => (a[k] + b[k]) / 2;
-    return [id, { vida: Math.round(media('vida') * BONUS_DA_FUSAO), golpe: media('golpe') * BONUS_DA_FUSAO, ritmo: media('ritmo'), vel: Math.round(media('vel') * BONUS_DA_FUSAO), voa: !!(a.voa || b.voa) }];
-  }));
-  /* Os dois Feramons de origem estão na coleção e no nível máximo? */
-  const podeFundir = (estado, id) => Object.prototype.hasOwnProperty.call(FUSOES, id) &&
-    FUSOES[id].de.every((origem) => F.temBicho(estado, origem) && F.nivelDoItem(estado.fazenda.bichos[origem]) >= F.MAX_NIVEL);
-
   /* Alvo parado do combate livre. */
   const BONECO = { vida: 700, golpe: 0, ritmo: 9, vel: 120 };
   /* Vantagens do animal selvagem. */
@@ -146,16 +128,6 @@
 
     transformacao: { nome: 'Transformação', icone: '✨', forma: 'apoio', final: true, como: 'evolucao', custo: 0, carga: 0.8, trava: 9, recuo: 0.5, duracao: 0, forca: 0,
       resumo: 'Muda de forma até o fim da luta, causa 25% a mais de dano e libera um especial.' },
-    sopro: { nome: 'Sopro da Fênix', icone: '🐦‍🔥', forma: 'jato', final: true, como: 'lancachamas', custo: 0, carga: 0.8, trava: 0.45, recuo: 1.2, duracao: 1.2, forca: 6, largura: 85, velocidade: 1300,
-      partes: 8, atordoa: 0.9, empurrao: 90, resumo: 'Uma torrente de fogo da Fênix.' },
-    nevasca: { nome: 'Nevasca', icone: '🌨️', forma: 'volta', final: true, como: 'redemoinho', congela: true, custo: 0, carga: 0.8, trava: 0.35, recuo: 0.6, duracao: 1, forca: 4.5, raio: 260, abre: 0.4,
-      atordoa: 0.8, resumo: 'Uma tempestade de gelo que congela quem estiver perto.' },
-    trovoada: { nome: 'Tempestade de raios', icone: '🌩️', forma: 'jato', final: true, como: 'raio', custo: 0, carga: 0.8, trava: 0.45, recuo: 0.7, duracao: 0.6, forca: 5.6, largura: 95, velocidade: 20000,
-      partes: 3, atordoa: 1, empurrao: 80, resumo: 'Três raios de uma vez, no mesmo instante.' },
-    meteoros: { nome: 'Chuva de meteoros', icone: '🌋', forma: 'area', final: true, como: 'tempestade', custo: 0, carga: 0.8, trava: 0.5, recuo: 0.6, duracao: 2, forca: 6, raio: 185, atraso: 1.2,
-      atordoa: 1, quebra: true, resumo: 'Rochas em brasa desabam sobre uma área enorme.' },
-    matilha: { nome: 'Matilha sombria', icone: '🌑', forma: 'orbes', final: true, como: 'orbes', custo: 0, carga: 0.8, trava: 0.4, recuo: 1, duracao: 1.2, forca: 6, quantos: 8, velocidade: 900,
-      atordoa: 0.25, resumo: 'Oito sombras perseguem o rival, uma após a outra.' },
     vendaval: { nome: 'Vendaval', icone: '🌬️', forma: 'area', final: true, como: 'tornado', custo: 0, carga: 0.8, trava: 0.45, recuo: 0.6, duracao: 2.4, forca: 5.8, raio: 200, atraso: 0.5,
       puxa: true, redondo: true, prende: { tipo: 'vento', dura: 1.8, partes: 5, intervalo: 0.35 }, resumo: 'Um ciclone enorme arrasta o rival e o fere enquanto o segura.' },
     mardechamas: { nome: 'Mar de chamas', icone: '🔥', forma: 'area', final: true, como: 'turbilhao', custo: 0, carga: 0.8, trava: 0.45, recuo: 0.6, duracao: 2.6, forca: 5.8, raio: 190, atraso: 0.5,
@@ -195,13 +167,13 @@
   /* Dano do golpe contra o elemento que ele vence e contra o elemento que o vence. */
   const AFINIDADE = { forte: 1.25, fraco: 0.8 };
   /* O elemento (ou os elementos) de cada Feramon. O boneco de treino não tem. */
-  const ELEMENTO_DE = { galo: ['fogo'], cabra: ['agua'], falcao: ['raio'], touro: ['terra'], cao: ['sombra'], harpia: ['neutro'], boitata: ['fogo'], onca: ['sombra'], jacare: ['agua'], mico: ['raio'], guara: ['neutro'], kraken: ['agua'], lobo: ['raio'], tigre: ['neutro'], chacal: ['sombra'], golem: ['terra'], komodo: ['fogo'], galcao: ['fogo', 'raio'] };
+  const ELEMENTO_DE = { harpia: ['neutro'], boitata: ['fogo'], onca: ['sombra'], jacare: ['agua'], mico: ['raio'], guara: ['neutro'], kraken: ['agua'], lobo: ['raio'], tigre: ['neutro'], chacal: ['sombra'], golem: ['terra'], komodo: ['fogo'] };
   const GOLPES_POR_ELEMENTO = {
-    agua: ['agua', 'gelo', 'redemoinho', 'espirito', 'anzol', 'nevasca', 'trombadagua', 'mare'],
-    fogo: ['fogo', 'lancachamas', 'turbilhao', 'feixe', 'sopro', 'mardechamas', 'erupcao'],
-    raio: ['descarga', 'raio', 'couraca', 'trovoada', 'pancada', 'uivo'],
-    terra: ['pedras', 'rolamento', 'escavar', 'salto', 'tempestade', 'tronco', 'meteoros', 'cristais'],
-    sombra: ['clones', 'orbes', 'drenar', 'esfera', 'psiquico', 'telecinese', 'veneno', 'manto', 'porquinho', 'matilha', 'bote', 'julgamento'],
+    agua: ['agua', 'gelo', 'redemoinho', 'espirito', 'anzol', 'trombadagua', 'mare'],
+    fogo: ['fogo', 'lancachamas', 'turbilhao', 'feixe', 'mardechamas', 'erupcao'],
+    raio: ['descarga', 'raio', 'couraca', 'pancada', 'uivo'],
+    terra: ['pedras', 'rolamento', 'escavar', 'salto', 'tempestade', 'tronco', 'cristais'],
+    sombra: ['clones', 'orbes', 'drenar', 'esfera', 'psiquico', 'telecinese', 'veneno', 'manto', 'porquinho', 'bote', 'julgamento'],
     neutro: ['investida', 'grito', 'tornado', 'reflexo', 'flechas', 'barril', 'canhao', 'disparada', 'machado', 'transformacao', 'vendaval', 'laminagiratoria', 'cortes']
   };
   Object.keys(GOLPES_POR_ELEMENTO).forEach((el) => GOLPES_POR_ELEMENTO[el].forEach((g) => { GOLPES_ESPECIAIS[g].el = el; }));
@@ -217,11 +189,6 @@
   const ATAQUE_RAPIDO = 'investida';
   /* As habilidades que cada animal conhece desde o início (o Ataque rápido e as próprias). */
   const NATURAIS = {
-    galo: ['fogo', 'investida', 'clones'],
-    cabra: ['gelo', 'pedras', 'agua'],
-    falcao: ['redemoinho', 'raio', 'orbes'],
-    touro: ['rolamento', 'salto', 'descarga'],
-    cao: ['escavar', 'drenar', 'esfera'],
     harpia: ['tornado', 'investida', 'flechas'],
     boitata: ['lancachamas', 'turbilhao', 'feixe'],
     onca: ['investida', 'manto', 'drenar'],
@@ -238,15 +205,10 @@
   /* O Ataque rápido é de todos, sempre em primeiro lugar. */
   Object.keys(NATURAIS).forEach((id) => { NATURAIS[id] = [ATAQUE_RAPIDO].concat(NATURAIS[id].filter((g) => g !== ATAQUE_RAPIDO)); });
   /* O selvagem luta com o Ataque rápido e uma só habilidade: a primeira própria, salvo as indicadas. */
-  const HABILIDADE_SELVAGEM = { touro: 'descarga', onca: 'drenar', kraken: 'redemoinho' };
+  const HABILIDADE_SELVAGEM = { onca: 'drenar', kraken: 'redemoinho' };
   const habilidadeSelvagem = (id) => HABILIDADE_SELVAGEM[id] || NATURAIS[id][1];
   /* A transformação de cada animal e o especial que ela libera, uma vez por luta. */
   const TRANSFORMACOES = {
-    galo: { nome: 'Fênix', especial: 'sopro', cor: '251,146,60' },
-    cabra: { nome: 'Cabra Glacial', especial: 'nevasca', cor: '103,232,249' },
-    falcao: { nome: 'Falcão Trovão', especial: 'trovoada', cor: '250,204,21' },
-    touro: { nome: 'Touro de Magma', especial: 'meteoros', cor: '239,68,68' },
-    cao: { nome: 'Lobo Sombrio', especial: 'matilha', cor: '168,85,247' },
     harpia: { nome: 'Harpia do Vendaval', especial: 'vendaval', cor: '52,211,153' },
     boitata: { nome: 'Boitatá Ancestral', especial: 'mardechamas', cor: '248,113,113' },
     onca: { nome: 'Onça da Lua Nova', especial: 'bote', cor: '129,140,248' },
@@ -267,11 +229,11 @@
   const CRITICO = { quando: 'preso', vezes: 1.4, nome: 'Golpe crítico!' };
   const REFORCADO = { quando: 'molhado', vezes: 1.5, nome: 'Congelamento reforçado!' };
   const COMBOS = {
-    gelo: REFORCADO, nevasca: REFORCADO,
-    raio: SUPER, descarga: SUPER, trovoada: SUPER, pancada: SUPER, uivo: SUPER,
+    gelo: REFORCADO,
+    raio: SUPER, descarga: SUPER, pancada: SUPER, uivo: SUPER,
     pedras: QUEBROU, salto: QUEBROU, rolamento: QUEBROU, tronco: QUEBROU, disparada: QUEBROU, machado: QUEBROU, bote: QUEBROU, laminagiratoria: QUEBROU, cortes: QUEBROU, erupcao: QUEBROU,
-    fogo: CHOQUE_TERMICO, lancachamas: CHOQUE_TERMICO, sopro: CHOQUE_TERMICO,
-    psiquico: CRITICO, tempestade: CRITICO, meteoros: CRITICO, orbes: CRITICO, matilha: CRITICO
+    fogo: CHOQUE_TERMICO, lancachamas: CHOQUE_TERMICO,
+    psiquico: CRITICO, tempestade: CRITICO, orbes: CRITICO
   };
   const GOLPE = { duracao: 0.46, impacto: 0.24, alcance: 135, faixa: 45 };
   const DESVIO = { duracao: 0.28, distancia: 190, protegido: 0.45, recarga: 2.2 };
@@ -316,11 +278,6 @@
     robusto: { vezes: 1.1, resumo: 'Tem 10% a mais de vida.' }
   };
   const PASSIVA_DE = {
-    galo: { tipo: 'forca', nome: 'Sangue quente' },
-    cabra: { tipo: 'resistente', nome: 'Casco firme' },
-    falcao: { tipo: 'couraca', nome: 'Penas firmes' },
-    touro: { tipo: 'veloz', nome: 'Couro grosso' },
-    cao: { tipo: 'espinhos', nome: 'Dentes afiados' },
     harpia: { tipo: 'veloz', nome: 'Vento a favor' },
     boitata: { tipo: 'furia', nome: 'Fúria ardente' },
     onca: { tipo: 'vampirismo', nome: 'Caçada noturna' },
@@ -360,7 +317,7 @@
 
   /* "vantagem": multiplicadores de vida e de força; "ia": comportamento, nulo quando alguém comanda. */
   function lutador(id, nivel, k, golpes, x, y, vantagem, ia) {
-    const m = LUTADORES[id] || FICHAS_DE_FUSAO[id] || BONECO, v = vantagem || { vida: 1, golpe: 1, especial: 1 };
+    const m = LUTADORES[id] || BONECO, v = vantagem || { vida: 1, golpe: 1, especial: 1 };
     const passiva = tem(PASSIVA_DE, id) ? PASSIVA_DE[id].tipo : '';
     const vida = Math.round(m.vida * k * v.vida * (passiva === 'robusto' ? PASSIVAS.robusto.vezes : 1));
     return {
@@ -397,8 +354,7 @@
   /* Captura e combate livre. media: nível médio dos animais do jogador; o selvagem acompanha metade desse
      avanço. treino: "boneco" ou "animal" no combate livre, em que todos os golpes valem e ninguém é derrotado. */
   function criar(meu, nivel, selvagem, media = 1, sorteio = Math.random, golpes = NATURAIS[meu], treino = '', bonus) {
-    const todos = tem(FUSOES, meu) ? FUSOES[meu].golpes : APRENDIVEIS;
-    const jogador = proprioLado(meu, nivel, treino ? todos.slice() : validarGolpes(golpes, APRENDIVEIS, nivel), bonus);
+    const jogador = proprioLado(meu, nivel, treino ? APRENDIVEIS.slice() : validarGolpes(golpes, APRENDIVEIS, nivel), bonus);
     const rival = treino === 'boneco' ? lutador('boneco', 1, F.fator(jogador.nivel), [], 690, 360)
       : lutador(selvagem, 1, 1 + 0.05 * (media - 1), [ATAQUE_RAPIDO, habilidadeSelvagem(selvagem)], 710, 340, SELVAGEM, IA_SELVAGEM);
     if (treino === 'boneco') rival.casa = { x: rival.x, y: rival.y };
@@ -1293,7 +1249,7 @@
 
   const Duelo = {
     PASSO, DURACAO, CAMPO, LIMITES, LUTADORES, SELVAGEM, IA_SELVAGEM, IA_AUTOMATICA, ATAQUE_RAPIDO, vagas, PASSIVAS, PASSIVA_DE, GOLPES_ESPECIAIS, APRENDIVEIS, NATURAIS, TRANSFORMACOES, TRANSFORMADO, COMBOS, GOLPE, DESVIO, ENERGIA, FURIA,
-    CLONES, ESTADOS, CHAMAS, CHOQUE, GRITO, COURACA, MANTO, REFLETIVEIS, ELEMENTOS, AFINIDADE, ELEMENTO_DE, elementosDe, vantagem, FUSOES, FICHAS_DE_FUSAO, podeFundir,
+    CLONES, ESTADOS, CHAMAS, CHOQUE, GRITO, COURACA, MANTO, REFLETIVEIS, ELEMENTOS, AFINIDADE, ELEMENTO_DE, elementosDe, vantagem,
     validarGolpes, atributos, criar, criarContraBot, criarAmistoso, avancar, especial, impedimento, combina, desviar, alcance, encontro, empacotar, desempacotar, conferir
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Duelo;

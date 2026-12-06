@@ -106,8 +106,8 @@
   function conteudo() {
     if (secao === 'itens') return saldo() + itens();
     if (secao === 'baus') return saldo() + baus();
-    if (secao === 'fusao' || secao === 'glossario') return '<p>' + irPara('colecao', '← Voltar à coleção') + '</p>' + (secao === 'fusao' ? fusoes() : BL.glossario.painel());
-    return BL.bichos.painel() + '<h3>Mais sobre os animais</h3><div class="acoes">' + irPara('glossario', '📖 Guia dos animais') + irPara('fusao', '🧬 Fusão') + '</div>';
+    if (secao === 'glossario') return '<p>' + irPara('colecao', '← Voltar à coleção') + '</p>' + BL.glossario.painel();
+    return BL.bichos.painel() + '<h3>Mais sobre os animais</h3><div class="acoes">' + irPara('glossario', '📖 Guia dos animais') + '</div>';
   }
 
   /* Endereço da ficha: #/animais/<animal>. */
@@ -122,28 +122,10 @@
     /* Ao trocar de animal, a ficha recomeça pelo nível. */
     if (id !== visto) { visto = id; parte = 'nivel'; escolha = null; }
     if (id) return BL.bichos.perfil(id, parte);
-    /* A fusão e o guia são partes da coleção. */
-    const marcada = secao === 'fusao' || secao === 'glossario' ? 'colecao' : secao;
+    /* O guia é parte da coleção. */
+    const marcada = secao === 'glossario' ? 'colecao' : secao;
     const aba = (id, nome) => '<button type="button" role="tab" data-itens="secao" data-id="' + id + '" aria-selected="' + (id === marcada) + '">' + nome + '</button>';
     return '<h1>Animais</h1><div class="abas-livre arena-abas" role="tablist">' + aba('colecao', '🐾 Coleção') + aba('itens', '🎒 Mochila') + aba('baus', '🎁 Baús') + '</div>' + conteudo();
-  }
-
-  /* ---------- Fusão ---------- */
-  function fusoes() {
-    const D = window.Duelo;
-    return '<p class="sub">Em teste: dois Feramons no nível ' + F.MAX_NIVEL + ' formam um terceiro. Ele pode ser experimentado no combate livre; os dois continuam na coleção e nada é gasto.</p>' +
-      Object.entries(D.FUSOES).map(([id, x]) => {
-        const pode = D.podeFundir(BL.estado, id), ficha = D.FICHAS_DE_FUSAO[id], k = F.fator(F.MAX_NIVEL);
-        const origem = x.de.map((o) => {
-          const n = F.temBicho(BL.estado, o) ? F.nivelDoItem(BL.estado.fazenda.bichos[o]) : 0;
-          return '<figure>' + S.personagem(o, F.MAX_NIVEL) + '<figcaption>' + nomeDoBicho(o) + '<small>' + (n >= F.MAX_NIVEL ? '✓ nível ' + n : n ? 'nível ' + n + ' de ' + F.MAX_NIVEL : 'não capturado') + '</small></figcaption></figure>';
-        }).join('<b aria-hidden="true">＋</b>');
-        return '<div class="cartao it-fusao"><div class="it-origem">' + origem + '</div><div class="it-nova">' + S.personagem(id, F.MAX_NIVEL) + '</div><h3>' + x.nome + ' ' + BL.elementosDe(id) + '</h3>' +
-          '<p>❤️ ' + Math.round(ficha.vida * k) + ' de vida · ⚔️ ' + Math.round(ficha.golpe * k) + ' de força · voa</p>' +
-          '<p>' + x.golpes.map((g) => D.GOLPES_ESPECIAIS[g].icone + ' ' + D.GOLPES_ESPECIAIS[g].nome).join(' · ') + '</p>' +
-          '<p class="sub">Não se transforma e não usa itens. Na defesa, as vantagens dos dois elementos se combinam; o golpe comum é de ' + D.ELEMENTOS[D.elementosDe(id)[0]].nome + '.</p>' +
-          '<button type="button" class="botao largo" data-itens="fundir" data-id="' + id + '"' + (pode ? '' : ' disabled') + '>' + (pode ? '🧬 Testar no combate livre' : 'Leve os dois ao nível ' + F.MAX_NIVEL) + '</button></div>';
-      }).join('');
   }
 
   function redesenhar() {
@@ -183,7 +165,6 @@
     } else if (acao === 'forjar') {
       if (I.forjar(BL.estado, id, Date.now())) { BL.som('vitoria'); redesenhar(); BL.aviso('⚒️ ' + I.ITENS[id].nome + ' chegou ao tier ' + I.TIERS[I.tierDe(BL.estado, id) - 1] + '.'); }
     } else if (acao === 'bau') abrirBau(id);
-    else if (acao === 'fundir') BL.duelo.treinar(id, () => BL.desenhar());
   });
 
   BL.itens = { tela, marcas, premio, equipamento, animalAberto };

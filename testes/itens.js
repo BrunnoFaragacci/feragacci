@@ -11,7 +11,7 @@ const semente = (s) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 const novo = () => ({
-  moedas: 1000, vila: { folhas: 100000, mexido: 0 }, fazenda: { bichos: { galo: { n: 1 }, cabra: { n: 1 } } },
+  moedas: 1000, vila: { folhas: 100000, mexido: 0 }, fazenda: { bichos: { onca: { n: 1 }, jacare: { n: 1 } } },
   mochila: { essencia: 0, itens: {}, presente: false }
 });
 
@@ -43,19 +43,19 @@ assert.strictEqual(e.moedas, 59);
 /* Equipar: um item por tipo em cada animal, e cada item em um só animal. */
 e = novo();
 ['garra', 'lamina', 'colete'].forEach((id) => I.receber(e, id));
-assert(I.equipar(e, 'garra', 'galo', 1) && I.equipar(e, 'colete', 'galo', 1));
-assert(!I.equipar(e, 'garra', 'galo', 1) && !I.equipar(e, 'garra', 'touro', 1) && !I.equipar(e, 'sino', 'galo', 1));
-assert(I.equipar(e, 'lamina', 'galo', 2) && I.donoDe(e, 'garra') === '' && I.equipados(e, 'galo').length === 2);
-assert(I.equipar(e, 'lamina', 'cabra', 3) && I.donoDe(e, 'lamina') === 'cabra' && I.equipados(e, 'galo').length === 1);
-assert(I.retirar(e, 'lamina', 4) && !I.retirar(e, 'lamina', 4) && I.equipados(e, 'cabra').length === 0);
+assert(I.equipar(e, 'garra', 'onca', 1) && I.equipar(e, 'colete', 'onca', 1));
+assert(!I.equipar(e, 'garra', 'onca', 1) && !I.equipar(e, 'garra', 'golem', 1) && !I.equipar(e, 'sino', 'onca', 1));
+assert(I.equipar(e, 'lamina', 'onca', 2) && I.donoDe(e, 'garra') === '' && I.equipados(e, 'onca').length === 2);
+assert(I.equipar(e, 'lamina', 'jacare', 3) && I.donoDe(e, 'lamina') === 'jacare' && I.equipados(e, 'onca').length === 1);
+assert(I.retirar(e, 'lamina', 4) && !I.retirar(e, 'lamina', 4) && I.equipados(e, 'jacare').length === 0);
 
 /* Evoluir custa essência e folhas, aumenta o efeito e para no nível máximo. */
 assert.strictEqual(I.custoDaEvolucao(e, 'sino'), null);
 assert(!I.evoluir(e, 'colete', 5));
 e.mochila.essencia = 100000;
-const antes = I.bonusDe(e, 'galo').vida, c = I.custoDaEvolucao(e, 'colete'), folhas = e.vila.folhas;
+const antes = I.bonusDe(e, 'onca').vida, c = I.custoDaEvolucao(e, 'colete'), folhas = e.vila.folhas;
 assert(I.evoluir(e, 'colete', 5) && e.vila.folhas === folhas - c.folhas && e.mochila.essencia === 100000 - c.essencia);
-assert(I.bonusDe(e, 'galo').vida > antes && I.custoDaEvolucao(e, 'colete').essencia > c.essencia);
+assert(I.bonusDe(e, 'onca').vida > antes && I.custoDaEvolucao(e, 'colete').essencia > c.essencia);
 while (I.evoluir(e, 'colete', 6));
 assert(I.nivelDe(e, 'colete') === I.MAX_NIVEL && I.efeitosDe('colete', I.MAX_NIVEL).vida === 9.5);
 
@@ -81,19 +81,19 @@ for (let i = 0; i < 9; i++) I.receber(e, 'colete');
 while (I.forjar(e, 'colete', 9));
 assert(I.tierDe(e, 'colete') === I.MAX_TIER && I.copiasDe(e, 'colete') === 0 && I.custoDaForja(e, 'colete') === null);
 assert.strictEqual(I.efeitosDe('colete', 1, 5).vida, 8);
-assert(I.equipar(e, 'colete', 'galo', 10) && I.equipados(e, 'galo')[0].t === 5 && Math.abs(I.bonusDe(e, 'galo').vida - 0.08) < 1e-9);
+assert(I.equipar(e, 'colete', 'onca', 10) && I.equipados(e, 'onca')[0].t === 5 && Math.abs(I.bonusDe(e, 'onca').vida - 0.08) < 1e-9);
 /* Itens guardados antes da forja começam no tier I. */
 e = novo();
 e.mochila.itens.garra = { n: 3, em: '' };
 assert(I.tierDe(e, 'garra') === 1 && I.copiasDe(e, 'garra') === 0);
 
 /* Nas lutas, os itens aumentam os atributos do dono, inclusive contra um amigo. */
-const sem = D.criarContraBot('galo', 5, D.NATURAIS.galo, { id: 'touro', nivel: 5, golpes: D.NATURAIS.touro, vantagem: null, ia: null }, semente(1));
+const sem = D.criarContraBot('onca', 5, D.NATURAIS.onca, { id: 'golem', nivel: 5, golpes: D.NATURAIS.golem, vantagem: null, ia: null }, semente(1));
 const itens = [{ id: 'espada', n: 10 }, { id: 'dragao', n: 10 }, { id: 'coroa', n: 10 }];
-const com = D.criarContraBot('galo', 5, D.NATURAIS.galo, { id: 'touro', nivel: 5, golpes: D.NATURAIS.touro, vantagem: null, ia: null }, semente(1), I.bonus(itens));
+const com = D.criarContraBot('onca', 5, D.NATURAIS.onca, { id: 'golem', nivel: 5, golpes: D.NATURAIS.golem, vantagem: null, ia: null }, semente(1), I.bonus(itens));
 ['total', 'golpe', 'forca', 'furiaK', 'energiaK'].forEach((k) => assert(com.lutadores[0][k] > sem.lutadores[0][k], k));
 assert.strictEqual(com.lutadores[1].total, sem.lutadores[1].total);
-const lado = (x) => ({ id: 'galo', nivel: 5, golpes: D.NATURAIS.galo, itens: x });
+const lado = (x) => ({ id: 'onca', nivel: 5, golpes: D.NATURAIS.onca, itens: x });
 const amigos = D.criarAmistoso(lado([]), lado(itens), semente(2));
 assert(amigos.lutadores[1].total === com.lutadores[0].total && amigos.lutadores[0].total === sem.lutadores[0].total && D.conferir(amigos));
 

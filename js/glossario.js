@@ -12,9 +12,6 @@
   const num = (n) => BL.vila.formatar(Math.floor(n));
 
   const SOBRE = {
-    galo: 'Veloz nos golpes e equilibrado. Começa na coleção de todos os jogadores.',
-    cabra: 'Resistente e firme. Nas batalhas entre fazendas, é especialista em derrubar cercas.',
-    falcao: 'O mais rápido, e voa. Em compensação, tem pouca vida.',
     harpia: 'Guerreira alada de elemento neutro, sem vantagem nem fraqueza. Voa e domina o vento.',
     boitata: 'A serpente de fogo do folclore brasileiro. Flutua e ataca com chamas.',
     onca: 'Caçadora das sombras: desaparece de vista e recupera vida com os golpes.',
@@ -27,15 +24,13 @@
     chacal: 'Guardião das almas, de elemento sombra. Domina a mente do rival.',
     golem: 'Gigante de pedra e cristal, de elemento terra. Lento, porém muito resistente.',
     komodo: 'Dragão de lava, de elemento fogo. Pesado e de couraça grossa.',
-    touro: 'O mais forte e resistente, porém o mais lento.',
-    cao: 'Ágil. É o guardião da fazenda e a mordida dele protege contra os ataques.',
     galinha: 'Come trigo e põe ovos. É o primeiro animal de produção da fazenda.',
     vaca: 'Come milho e dá leite.',
     ovelha: 'Come cenouras e fornece lã.',
     abelha: 'A colmeia usa girassóis e produz mel, o produto de animal mais valioso.'
   };
   /* Papel nas batalhas entre fazendas. */
-  const PAPEIS = { galo: 'ataca fazendas rivais', cabra: 'derruba cercas', falcao: 'voa sobre as cercas', touro: 'investe contra as defesas', cao: 'defende a sua fazenda', harpia: 'ainda não participa', boitata: 'ainda não participa', onca: 'ainda não participa', jacare: 'ainda não participa', mico: 'ainda não participa', guara: 'ainda não participa', kraken: 'ainda não participa', lobo: 'ainda não participa', tigre: 'ainda não participa', chacal: 'ainda não participa', golem: 'ainda não participa', komodo: 'ainda não participa' };
+  const PAPEIS = { onca: 'ataca fazendas rivais', jacare: 'derruba cercas', harpia: 'voa sobre as cercas', golem: 'investe contra as defesas', chacal: 'defende a sua fazenda', boitata: 'ainda não participa', mico: 'ainda não participa', guara: 'ainda não participa', kraken: 'ainda não participa', lobo: 'ainda não participa', tigre: 'ainda não participa', komodo: 'ainda não participa' };
   /* Botão que demonstra o golpe com um Feramon da coleção: de preferência, um que já o conhece. */
   function botaoDeVer(golpe, preferido) {
     const meus = Object.keys(D.NATURAIS).filter((id) => F.temBicho(BL.estado, id));
