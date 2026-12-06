@@ -219,9 +219,14 @@
 
   function status() {
     const f = faz(), n = F.nivel(BL.estado), de = F.xpDoNivel(n), ate = F.xpDoNivel(n + 1);
-    return '<span class="nivel-fazenda">Nível ' + n + '</span><div class="barra amarela" title="Experiência da fazenda"><div class="barra-cheia" style="width:' +
-      (100 * (f.xp - de) / (ate - de)) + '%"></div><em>' + (f.xp - de) + ' / ' + (ate - de) + '</em></div>' +
-      '<span class="recurso" title="Folhas">' + S.icone('item-folha') + num(folhas()) + '</span><span class="recurso" title="Porções de adubo">' + S.icone('item-adubo') + Number(f.adubo) + '</span>';
+    const mestre = BL.mestre.ativo();
+    /* Canto superior esquerdo: o nível num escudo e a experiência. À direita: as três barras de recursos. */
+    return '<div class="hud-nivel"><span class="escudo" title="Nível da fazenda"><b>' + n + '</b></span><div class="hud-xp"><small>Nível da fazenda</small>' +
+      '<div class="barra amarela" title="Experiência da fazenda"><div class="barra-cheia" style="width:' + (100 * (f.xp - de) / (ate - de)) + '%"></div><em>' + (f.xp - de) + ' / ' + (ate - de) + '</em></div></div></div>' +
+      '<div class="hud-recursos">' +
+      '<span class="recurso" title="Folhas">' + S.icone('item-folha') + '<b>' + (mestre ? '∞' : num(folhas())) + '</b></span>' +
+      '<span class="recurso" title="Porções de adubo">' + S.icone('item-adubo') + '<b>' + Number(f.adubo) + '</b></span>' +
+      '<a class="recurso" href="#/loja" title="Moedas">' + BL.icone('moeda') + '<b>' + (mestre ? '∞' : Number(BL.estado.moedas)) + '</b><i class="mais" aria-hidden="true">+</i></a></div>';
   }
 
   /* Abaixo do campo: somente o que vale para o terreno inteiro. */
@@ -231,10 +236,16 @@
     const n = prontosPara('colher').length, secos = prontosPara('regar').length, proxima = F.AREAS[faz().area + 1];
     const emLote = (acao, rotulo, quantos, classe) => '<button type="button" class="botao pequeno ' + classe + '" data-faz="' + acao + '"' + (quantos ? '' : ' disabled') + '>' + rotulo + ' (' + quantos + ')</button>';
     const falta = proxima && (F.nivel(BL.estado) < proxima.nivel ? 'nível ' + proxima.nivel : folhas() < proxima.custo ? 'faltam folhas' : '');
-    const presente = BL.vila.temPresente() ? '<button type="button" class="botao pequeno vermelho" data-vila="presente">🎁 Presente do dia</button>' : '';
-    return presente + emLote('regar-tudo', '💧 Regar tudo', secos, 'azul') + emLote('colher-tudo', '🧺 Colher tudo', n, '') +
-      (proxima ? '<button type="button" class="botao contorno pequeno" data-faz="expandir"' + (falta ? ' disabled' : '') + '>🗺️ Ampliar para ' + proxima.colunas + '×' + proxima.linhas +
-        ' · ' + num(proxima.custo) + ' 🍃' + (falta ? ' (' + falta + ')' : '') + '</button>' : '');
+    /* Coluna de botões redondos à esquerda do campo e dois botões grandes nos cantos de baixo. */
+    const redondo = (atributo, icone, rotulo, quantos, classe, extra, bloqueado) => '<button type="button" class="hud-redondo ' + classe + '" ' + atributo +
+      (quantos === 0 || bloqueado ? ' disabled' : '') + '><span class="hud-icone" aria-hidden="true">' + icone + '</span><span class="hud-rotulo">' + rotulo +
+      (quantos === undefined || quantos === null ? '' : ' (' + quantos + ')') + '</span>' + (extra ? '<small class="hud-extra">' + extra + '</small>' : '') + '</button>';
+    const presente = BL.vila.temPresente() ? redondo('data-vila="presente"', '🎁', 'Presente do dia', null, 'presente') : '';
+    const folego = window.Batalha.folego(faz().guerra, Date.now());
+    return '<div class="hud-lateral">' + presente + redondo('data-faz="regar-tudo"', '💧', 'Regar tudo', secos, 'azul') + redondo('data-faz="colher-tudo"', '🧺', 'Colher tudo', n, 'verde') +
+      (proxima ? redondo('data-faz="expandir"', '🗺️', 'Ampliar ' + proxima.colunas + '×' + proxima.linhas, null, 'mapa', falta || num(proxima.custo) + ' 🍃', !!falta) : '') + '</div>' +
+      '<button type="button" class="hud-grande hud-batalhar" data-faz="ir-batalhar"><span class="hud-icone" aria-hidden="true">⚔️</span><b>Batalhar</b><small>Fôlego ' + folego + '/' + window.Batalha.MAX_FOLEGO + '</small></button>' +
+      '<button type="button" class="hud-grande hud-construir" data-faz="construir"><span class="hud-icone" aria-hidden="true">🔨</span><b>Construir</b><small>Vila e defesas</small></button>';
   }
 
   /* ---------- Opções do lote tocado ---------- */
@@ -336,9 +347,10 @@
     BL.vidaFazenda.ligar();
     aberto = movendo = '';
     destaque = false;
-    return '<div class="fazenda"><div class="coluna-campo"><h1>Fazenda da Capi</h1><div class="status-fazenda">' + status() + '</div>' +
-      '<div class="palco-campo"><div class="campo">' + campo() + '</div><div class="ficha-lote" role="dialog" aria-label="Opções do lote" hidden></div></div>' +
-      '<p class="info-lote" aria-live="polite">' + info() + '</p><div class="barra-campo">' + barraDoCampo() + '</div></div>' +
+    return '<div class="fazenda"><div class="coluna-campo"><h1>Fazenda da Capi</h1>' +
+      '<div class="palco-campo"><div class="moldura-campo"><div class="campo">' + campo() + '</div><div class="status-fazenda">' + status() + '</div><div class="barra-campo">' + barraDoCampo() + '</div></div>' +
+      '<div class="ficha-lote" role="dialog" aria-label="Opções do lote" hidden></div></div>' +
+      '<p class="info-lote" aria-live="polite">' + info() + '</p></div>' +
       '<div class="coluna-painel"><div class="abas-fazenda" role="tablist">' + abas() + '</div><div class="painel-fazenda">' + conteudoDoPainel() + '</div></div></div>';
   }
 
@@ -670,11 +682,27 @@
       const ok = await BL.dialogo({
         titulo: 'Remover este item?',
         texto: valor ? 'Você receberá ' + num(valor) + ' folhas. Os níveis do item serão perdidos.'
-          : item.t === 'defesa' ? 'O cão de guarda volta para a sua coleção, com o mesmo nível.' : 'O lote e o que estiver plantado serão perdidos.',
+          : item.t === 'defesa' ? 'O chacal guardião volta para a sua coleção, com o mesmo nível.' : 'O lote e o que estiver plantado serão perdidos.',
         botoes: [{ rotulo: 'Cancelar', valor: false, classe: 'azul' }, { rotulo: 'Remover', valor: true, classe: 'texto vermelho' }]
       });
       aberto = '';
       if (ok && faz().lotes[chave] === item) resultado(F.remover(BL.estado, chave, Date.now()), 'toque');
+    } else if (acao === 'ir-batalhar') {
+      BL.som('toque');
+      location.hash = '#/batalhar';
+      return;
+    } else if (acao === 'construir') {
+      /* As construções da vila ficam no painel abaixo do campo. */
+      painel = 'vila';
+      aberto = '';
+      atualizarCampo();
+      BL.som('toque');
+      trocar('.abas-fazenda', abas());
+      trocar('.painel-fazenda', conteudoDoPainel());
+      BL.vila.atualizar();
+      const alvo = $('.coluna-painel');
+      if (alvo && alvo.scrollIntoView) alvo.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      return;
     } else if (acao === 'painel') {
       painel = id;
       aberto = '';

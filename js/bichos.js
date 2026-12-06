@@ -92,20 +92,32 @@
 
   const papelDe = (id) => (id === 'chacal' ? 'Defende a fazenda' : soDuelos(id) ? 'Duela' : 'Ataca');
 
-  /* A coleção mostra somente o essencial; o restante fica na ficha de cada animal. */
-  function colecao() {
-    return '<div class="tr-animais">' + Object.entries(F.PERSONAGENS).map(([id, p]) => {
-      if (!F.temBicho(BL.estado, id)) {
-        return '<span class="cartela tr-bicho ausente">' + S.personagem(id, 1) + '<b>' + p.nome + '</b><small>ainda não capturado</small></span>';
-      }
-      const b = BL.estado.fazenda.bichos[id];
-      return '<a class="cartela tr-bicho" href="#/animais/' + id + '">' + imagem('bicho', id) + '<b>' + p.nome + '</b><small>nível ' + F.nivelDoItem(b) + '<br>' +
-        (b.tr ? '🥋 treinando' : F.evolucao(BL.estado, 'bicho', id).obra ? '🔨 em obra' : papelDe(id)) + '</small></a>';
-    }).join('') + '</div>';
+  /* Coleção em cartas: moldura na cor do elemento, nível no emblema, barra de nível e, quando há folhas
+     para evoluir, o botão verde na própria carta. A ficha completa abre ao tocar na carta. */
+  function carta(id, p) {
+    const el = window.Duelo.ELEMENTOS[window.Duelo.elementosDe(id)[0] || 'neutro'];
+    const estilo = ' style="--el:' + el.cor + '"';
+    if (!F.temBicho(BL.estado, id)) {
+      return '<span class="carta ausente"' + estilo + '><span class="carta-retrato">' + S.personagem(id, 1) + '</span><b>' + p.nome + '</b><small>ainda não capturado</small></span>';
+    }
+    const b = BL.estado.fazenda.bichos[id], n = F.nivelDoItem(b), s = F.evolucao(BL.estado, 'bicho', id);
+    const pronta = !s.obra && !s.maximo && folhas() >= s.custo;
+    const situacao = b.tr ? '🥋 treinando' : s.obra ? '🔨 em obra' : s.maximo ? '🏆 nível máximo' : papelDe(id);
+    return '<div class="carta' + (pronta ? ' pronta' : '') + '"' + estilo + '><a class="carta-corpo" href="#/animais/' + id + '" aria-label="' + p.nome + ', nível ' + n + '">' +
+      '<span class="carta-nivel" title="Nível">' + n + '</span><span class="carta-elemento" aria-hidden="true">' + el.icone + '</span><span class="carta-retrato">' + imagem('bicho', id) + '</span>' +
+      '<b>' + p.nome + '</b><small>' + situacao + '</small></a>' +
+      '<span class="barra amarela carta-barra" title="Nível ' + n + ' de ' + F.MAX_NIVEL + '"><span class="barra-cheia" style="width:' + (100 * n / F.MAX_NIVEL) + '%"></span><em>' + n + '/' + F.MAX_NIVEL + '</em></span>' +
+      (pronta ? '<button type="button" class="botao pequeno carta-evoluir" data-faz="evoluir" data-id="bicho:' + id + '">Evoluir<br>' + num(s.custo) + ' 🍃</button>' : '') + '</div>';
   }
 
+  function colecao() {
+    return '<div class="colecao-cartas">' + Object.entries(F.PERSONAGENS).map(([id, p]) => carta(id, p)).join('') + '</div>';
+  }
+
+  const total = () => Object.keys(F.PERSONAGENS).filter((id) => F.temBicho(BL.estado, id)).length;
+
   const painel = () => '<p class="sub">Cada tentativa custa folhas. Vença o animal selvagem em um duelo de um contra um para capturá-lo; capturar um repetido faz o seu subir um nível.</p>' +
-    captura() + BL.treino.campo() + '<h3>Sua coleção</h3><p class="sub">Toque em um animal para evoluir, ensinar golpes e equipar itens.</p>' + colecao();
+    captura() + '<h3>Sua coleção · ' + total() + ' de ' + Object.keys(F.PERSONAGENS).length + '</h3><p class="sub">Toque em uma carta para ver os golpes e os itens. O botão verde evolui na hora.</p>' + colecao() + BL.treino.campo();
 
   /* ---------- Ficha única ---------- */
   const PARTES = { nivel: 'Nível e aparência', golpes: 'Golpes', itens: 'Itens' };

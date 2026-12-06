@@ -1419,5 +1419,8 @@
     }
   });
 
-  BL.duelo = { capturar, treinar, enfrentarBot, amigo, demonstrar };
+  /* A batalha automática também pode ser ligada na tela Batalhar, antes da luta. */
+  const automaticoLigado = () => automatico;
+  const ligarAutomatico = (v) => { automatico = !!v; };
+  BL.duelo = { capturar, treinar, enfrentarBot, amigo, demonstrar, automaticoLigado, ligarAutomatico };
 })();
