@@ -106,8 +106,8 @@
   function conteudo() {
     if (secao === 'itens') return saldo() + itens();
     if (secao === 'baus') return saldo() + baus();
-    if (secao === 'glossario') return '<p>' + irPara('colecao', '← Voltar à coleção') + '</p>' + BL.glossario.painel();
-    return BL.bichos.painel() + '<h3>Mais sobre os animais</h3><div class="acoes">' + irPara('glossario', '📖 Guia dos animais') + '</div>';
+    if (secao === 'glossario') return BL.glossario.painel();
+    return BL.bichos.painel() + '<div class="acoes animais-mais">' + irPara('itens', '🎒 Mochila') + irPara('baus', '🎁 Baús') + irPara('glossario', '📖 Guia') + '</div>';
   }
 
   /* Endereço da ficha: #/animais/<animal>. */
@@ -122,10 +122,9 @@
     /* Ao trocar de animal, a ficha recomeça pelo nível. */
     if (id !== visto) { visto = id; parte = 'nivel'; escolha = null; }
     if (id) return BL.bichos.perfil(id, parte);
-    /* O guia é parte da coleção. */
-    const marcada = secao === 'glossario' ? 'colecao' : secao;
-    const aba = (id, nome) => '<button type="button" role="tab" data-itens="secao" data-id="' + id + '" aria-selected="' + (id === marcada) + '">' + nome + '</button>';
-    return '<h1>Animais</h1><div class="abas-livre arena-abas" role="tablist">' + aba('colecao', '🐾 Coleção') + aba('itens', '🎒 Mochila') + aba('baus', '🎁 Baús') + '</div>' + conteudo();
+    /* A coleção é a tela principal; Mochila, Baús e Guia se abrem a partir dela e voltam para ela. */
+    const placa = '<h1 class="placa-animais"><span>🐾</span>Animais<span>🐾</span></h1>';
+    return placa + (secao === 'colecao' ? '' : '<p class="animais-volta">' + irPara('colecao', '← Coleção') + '</p>') + conteudo();
   }
 
   function redesenhar() {

@@ -1,5 +1,5 @@
 /* Funcionamento sem internet: busca na rede e, se falhar, usa a cópia salva. */
-const CACHE = 'feragacci-v49';
+const CACHE = 'feragacci-v50';
 const FIGURAS = ['planta-cenoura', 'planta-trigo', 'planta-milho', 'planta-batata', 'planta-tomate', 'planta-morango', 'planta-girassol', 'planta-abobora', 'muda', 'broto-cenoura', 'broto-trigo', 'broto-milho', 'broto-batata', 'broto-tomate', 'broto-morango', 'broto-girassol', 'broto-abobora', 'brotinhos', 'flor', 'arvore', 'pinheiro', 'lanterna', 'barraca', 'fonte', 'estatua', 'casa', 'cerca', 'torre', 'canhao', 'abelhinha', 'colmeia', 'horta', 'quiosque', 'livraria', 'escola', 'museu', 'foguete', 'item-cenoura', 'item-trigo', 'item-milho', 'item-batata', 'item-tomate', 'item-morango', 'item-girassol', 'item-abobora', 'item-ovo', 'item-leite', 'item-la', 'item-mel', 'item-adubo', 'item-agua', 'item-folha', 'item-brilho', 'galinha', 'vaca', 'ovelha', 'chacal'];
 const TRAJES = ['teias', 'noite', 'ferro', 'encanador', 'reino', 'magia', 'ninja', 'guerreiro', 'pirata', 'estelar', 'sombrio', 'gelo', 'lunar', 'gala', 'sombria', 'desafio', 'rosa', 'explorador', 'plantao'];
 const ITENS = ['garra', 'esporao', 'lamina', 'martelo', 'espada', 'colete', 'escudo', 'peitoral', 'cristal', 'dragao', 'sino', 'trevo', 'anel', 'orbe', 'coroa', 'bau'];
@@ -8,7 +8,7 @@ const SONS = ['musica-fazenda', 'musica-batalha', 'vitoria', 'derrota', 'toque',
 const INTERFACE = ['nav-fazenda', 'nav-animais', 'nav-batalhar', 'nav-loja', 'hud-presente', 'hud-regar', 'hud-colher', 'hud-mapa', 'hud-construir'];
 const ARQUIVOS = [
   './', 'index.html', 'css/estilo.css', 'css/tema.css', 'css/layout.css', 'manifest.webmanifest',
-  'imagens/tema/abertura.webp', 'imagens/tema/cenario.webp', 'imagens/tema/cenario-retrato.webp', 'imagens/tema/cenario-paisagem.webp', 'imagens/tema/cenario-arena.webp', 'imagens/tema/madeira.webp',
+  'imagens/tema/abertura.webp', 'imagens/tema/cenario.webp', 'imagens/tema/cenario-retrato.webp', 'imagens/tema/cenario-paisagem.webp', 'imagens/tema/cenario-arena-2.webp', 'imagens/tema/madeira.webp',
   'js/base.js', 'js/simbolos.js', 'js/audio.js', 'js/avatar.js', 'js/colecoes.js', 
   'js/fazenda-regras.js', 'js/batalha-regras.js', 'js/duelo-regras.js', 'js/ensaio.js', 'js/treino-regras.js', 'js/itens-regras.js', 'js/arena-regras.js', 'js/mestre-regras.js', 'js/mestre.js', 'js/rede.js', 'js/arena.js', 'js/itens.js', 'js/glossario.js', 'js/fazenda.js', 'js/animacoes.js', 'js/poses.js', 'js/figuras.js', 'js/sprites.js', 'js/fazenda-vida.js', 'js/bichos.js', 'js/batalha.js', 'js/duelo-efeitos.js', 'js/duelo.js', 'js/treino.js', 'js/vila.js', 'js/telas.js', 'js/conta.js',
   'imagens/harpia-anim.webp', 'imagens/boitata-anim.webp', 'imagens/onca-anim.webp', 'imagens/jacare-anim.webp', 'imagens/mico-anim.webp', 'imagens/guara-anim.webp', 'imagens/kraken-anim.webp', 'imagens/lobo-anim.webp', 'imagens/tigre-anim.webp', 'imagens/chacal-anim.webp', 'imagens/golem-anim.webp', 'imagens/komodo-anim.webp', 'imagens/galinha-anim.webp', 'imagens/vaca-anim.webp', 'imagens/ovelha-anim.webp', 'imagens/capi-anim.webp', 'imagens/astronauta-anim.webp', 'imagens/cavaleira-anim.webp',

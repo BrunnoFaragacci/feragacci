@@ -88,6 +88,10 @@
   const sabidosDe = (id) => T.conhecidos(BL.estado.fazenda.bichos[id], id);
   const golpesDe = (id) => D.validarGolpes(BL.estado.fazenda.bichos[id].g, sabidosDe(id), nivelDe(id));
   const vagasDe = (id) => D.vagas(nivelDe(id));
+  /* Animal escolhido para os duelos nas telas Animais e Batalhar. Não é guardado: sem escolha, vale o de nível mais alto. */
+  let preferido = '';
+  const escolhido = () => (preferido && meus().includes(preferido) ? preferido : meus().sort((a, b) => nivelDe(b) - nivelDe(a))[0]);
+  const definirPreferido = (id) => { if (meus().includes(id)) preferido = id; };
   /* A batalha automática não existe entre amigos: lá, cada pessoa comanda o seu animal. */
   const podeAutomatico = () => duelo.modo !== 'amigo';
 
@@ -229,8 +233,8 @@
   /* Abre a escolha do animal e das habilidades. */
   function abrirEscolha(rotulo, titulo, sub, dados) {
     const tela = criarTela(rotulo, titulo, sub);
-    /* Começa com o animal de nível mais alto já selecionado. */
-    const animal = meus().sort((a, b) => nivelDe(b) - nivelDe(a))[0];
+    /* Começa com o animal escolhido nas telas Animais e Batalhar (ou, sem escolha, o de nível mais alto). */
+    const animal = escolhido();
     duelo = Object.assign({ tela, eu: 0, animal, golpes: golpesDe(animal), d: null }, dados);
     mostrarEscolha();
   }
@@ -1422,5 +1426,7 @@
   /* A batalha automática também pode ser ligada na tela Batalhar, antes da luta. */
   const automaticoLigado = () => automatico;
   const ligarAutomatico = (v) => { automatico = !!v; };
-  BL.duelo = { capturar, treinar, enfrentarBot, amigo, demonstrar, automaticoLigado, ligarAutomatico };
+  /* Os golpes que o animal levaria para o duelo agora (ver as habilidades na tela Batalhar). */
+  const habilidadesDe = (id) => (F.temBicho(BL.estado, id) ? golpesDe(id).map((g) => ({ id: g, nome: G[g].nome, icone: G[g].icone, custo: G[g].custo })) : []);
+  BL.duelo = { capturar, treinar, enfrentarBot, amigo, demonstrar, automaticoLigado, ligarAutomatico, escolhido, definirPreferido, habilidadesDe };
 })();

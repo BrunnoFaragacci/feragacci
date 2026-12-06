@@ -11,43 +11,49 @@
 
   let modo = 'bots', conectando = false, outrasAbertas = false;
 
-  const golpes = (lista) => lista.map((g) => '<span title="' + D.GOLPES_ESPECIAIS[g].nome + '">' + D.GOLPES_ESPECIAIS[g].icone + '</span>').join(' ');
   const premioDe = (n, primeira) => {
     const p = A.premio(n, primeira);
     return p.folhas + ' 🍃' + (p.moedas ? ' e ' + p.moedas + ' 🪙' : '');
   };
   const lutar = (n, rotulo, classe) => '<button type="button" class="botao ' + classe + '" data-arena="bot" data-id="' + n + '">' + rotulo + '</button>';
 
-  /* Palco da Arena: divisão atual, trilha de progresso com os marcos de cada divisão, o rival e o botão grande Duelar. */
-  function trilha(n) {
-    const total = A.BOTS.length, ultimo = A.DIVISOES.length - 1;
-    const marcos = A.DIVISOES.map((d, i) => {
-      const fim = (i + 1) * A.POR_DIVISAO, feito = n >= fim, atual = n >= i * A.POR_DIVISAO && n < fim;
-      return '<li class="marco' + (feito ? ' feito' : '') + (atual ? ' atual' : '') + '" style="left:' + (100 * fim / total) + '%" title="' + d.nome + (feito ? ' (concluída)' : '') + '"><span>' + d.icone + '</span></li>';
-    }).join('');
-    return '<div class="trilha" role="img" aria-label="' + n + ' de ' + total + ' adversários vencidos. Divisões: ' + A.DIVISOES.map((d) => d.nome).join(', ') + '"><div class="trilha-barra"><div class="trilha-cheia" style="width:' + (100 * n / total) + '%"></div></div>' +
-      '<ol class="trilha-marcos">' + marcos + '</ol><small>' + n + ' de ' + total + ' vencidos · o campeão de cada divisão rende um item melhor' + (n >= total ? ' · ' + A.DIVISOES[ultimo].nome + ' completa' : '') + '</small></div>';
+  /* Cena da Arena: a plataforma com o escudo da divisão, uma coluna de troféus (um por divisão) e os baús do campeão de cada uma. */
+  function cena(n) {
+    const total = A.BOTS.length, b = A.BOTS[n], atual = b ? b.divisao : A.DIVISOES.length - 1, dados = A.DIVISOES[atual];
+    const dentro = b ? n - atual * A.POR_DIVISAO : A.POR_DIVISAO, feita = (i) => n >= (i + 1) * A.POR_DIVISAO;
+    /* Lenda no alto e Bronze embaixo; os baús ficam na mesma linha do troféu da sua divisão. */
+    const ordem = A.DIVISOES.map((d, i) => i).reverse();
+    const trofeus = ordem.map((i) => '<li class="' + (feita(i) ? 'feito' : i === atual ? 'atual' : 'futuro') + '" title="' + A.DIVISOES[i].nome + (feita(i) ? ' (concluída)' : '') + '">' + BL.icone('trofeu') + '</li>').join('');
+    const baus = ordem.map((i) => '<li class="' + (feita(i) ? 'feito' : 'futuro') + '" title="Campeão de ' + A.DIVISOES[i].nome + ': item melhor">' + BL.icone(feita(i) ? 'bau-aberto' : 'bau') + '</li>').join('');
+    return '<div class="arena-cena" role="group" aria-label="Divisão ' + dados.nome + ': ' + n + ' de ' + total + ' adversários vencidos"><span class="cena-divisao">Divisão ' + dados.nome + '</span>' +
+      '<div class="cena-escudo" title="Divisão ' + dados.nome + '"><span aria-hidden="true">' + dados.icone + '</span><b>' + Math.min(dentro, A.POR_DIVISAO) + '/' + A.POR_DIVISAO + '</b></div>' +
+      '<ol class="cena-trofeus">' + trofeus + '</ol><ul class="cena-baus">' + baus + '</ul>' +
+      '<div class="cena-barra">' + BL.icone('trofeu') + '<b>' + n + '/' + total + '</b></div></div>';
   }
 
-  function seusFeramons() {
-    const meus = Object.keys(F.PERSONAGENS).filter((id) => F.temBicho(BL.estado, id));
-    if (!meus.length) return '';
-    return '<h3>Seus Feramons</h3><p class="sub">Toque em um para ver e trocar as habilidades antes de duelar.</p><div class="duelo-faixa">' + meus.map((id) => {
-      const el = D.ELEMENTOS[D.elementosDe(id)[0] || 'neutro'], n = F.nivelDoItem(BL.estado.fazenda.bichos[id]);
-      return '<a class="mini-carta" style="--el:' + el.cor + '" href="#/animais/' + id + '" title="' + F.PERSONAGENS[id].nome + ' · nível ' + n + '"><span class="carta-nivel">' + n + '</span>' + S.meu(id, n) + '<small>' + F.PERSONAGENS[id].nome + '</small></a>';
-    }).join('') + '</div>';
+  /* Os Feramons que podem duelar, do nível mais alto ao mais baixo. */
+  const lutadores = () => Object.keys(D.LUTADORES).filter((id) => F.temBicho(BL.estado, id))
+    .sort((a, b) => F.nivelDoItem(BL.estado.fazenda.bichos[b]) - F.nivelDoItem(BL.estado.fazenda.bichos[a]) || (a < b ? -1 : 1));
+
+  /* Faixa de madeira com as habilidades do Feramon escolhido; as setas trocam de Feramon. */
+  function habilidades() {
+    const id = BL.duelo.escolhido();
+    if (!id) return '';
+    const seta = (delta, simbolo, rotulo) => '<button type="button" class="baralho-seta" data-arena="feramon" data-id="' + delta + '" aria-label="' + rotulo + '"' + (lutadores().length < 2 ? ' disabled' : '') + '>' + simbolo + '</button>';
+    const cartas = BL.duelo.habilidadesDe(id).slice(0, 3).map((h) => '<div class="habilidade" title="' + h.nome + ' · custo de energia ' + h.custo + '"><b>' + h.nome + '</b><span class="hab-icone" aria-hidden="true">' + h.icone + '</span>' +
+      '<span class="hab-energia"><i style="width:' + Math.min(100, h.custo) + '%"></i><em>' + h.custo + '</em></span></div>').join('');
+    return '<section class="habilidades-faixa"><div class="baralho-faixa">' + seta(-1, '‹', 'Feramon anterior') + '<div class="habilidades-cartas">' + cartas + '</div>' + seta(1, '›', 'Próximo Feramon') + '</div>' +
+      '<p class="baralho-dica">Habilidades de <b>' + F.PERSONAGENS[id].nome + '</b> · <a href="#/animais/' + id + '">trocar</a></p></section>';
   }
 
   function proximo() {
     const n = A.vencidos(BL.estado), b = A.BOTS[n], auto = BL.duelo.automaticoLigado();
-    const ladoAuto = '<button type="button" class="arena-lado" data-arena="auto" aria-pressed="' + auto + '"><span aria-hidden="true">🤖</span><b>Automática</b><small>' + (auto ? 'ligada' : 'desligada') + '</small></button>';
-    const ladoAmigo = '<button type="button" class="arena-lado" data-arena="modo" data-id="amigo"><span aria-hidden="true">🤝</span><b>Amigo</b><small>com código</small></button>';
-    if (!b) return '<section class="arena-palco"><div class="cartao centro">' + BL.mascote('comemorando', 110) + '<h2>Você venceu toda a Arena!</h2><p>Escolha qualquer adversário para uma revanche.</p></div>' + trilha(n) + '<div class="arena-comando">' + ladoAuto + ladoAmigo + '</div></section>' + seusFeramons();
-    const dados = A.DIVISOES[b.divisao];
-    return '<section class="arena-palco"><div class="arena-plataforma"><span class="arena-selo" aria-hidden="true">' + dados.icone + '</span><div><h2>Arena ' + dados.nome + '</h2><small>Adversário ' + (n + 1) + ' de ' + A.BOTS.length + '</small></div></div>' + trilha(n) +
-      '<div class="arena-proximo" style="--el:' + D.ELEMENTOS[D.elementosDe(b.id)[0] || 'neutro'].cor + '"><b class="rival-nome">' + b.nome + '</b><div class="rival-carta"><span class="carta-nivel">Nv ' + b.nivel + '</span><span class="carta-retrato">' + S.personagem(b.id, b.nivel, 'surge') + '</span><b class="carta-nome">' + F.PERSONAGENS[b.id].nome + '</b></div>' +
-      '<p class="rival-info">' + golpes(b.golpes) + (b.ia.transforma ? ' · ✨ transforma-se' : '') + ' · Prêmio: ' + premioDe(n, true) + '</p></div>' +
-      '<div class="arena-comando">' + ladoAuto + '<button type="button" class="duelar" data-arena="bot" data-id="' + n + '"><span aria-hidden="true">' + BL.icone('nav-batalhar') + '</span>Duelar</button>' + ladoAmigo + '</div></section>' + seusFeramons();
+    const ladoAuto = '<button type="button" class="arena-lado" data-arena="auto" aria-pressed="' + auto + '"><span aria-hidden="true">🤖</span><b>Batalha<br>Automática</b><small class="liga">' + (auto ? 'Liga' : 'Desliga') + '</small></button>';
+    const ladoAmigo = '<button type="button" class="arena-lado" data-arena="modo" data-id="amigo"><span aria-hidden="true">🤝</span><b>Amigo</b></button>';
+    if (!b) return '<section class="arena-palco">' + cena(n) + '<div class="cartao centro">' + BL.mascote('comemorando', 110) + '<h2>Você venceu toda a Arena!</h2><p>Escolha qualquer adversário para uma revanche.</p></div><div class="arena-comando">' + ladoAuto + ladoAmigo + '</div>' + habilidades() + '</section>';
+    return '<section class="arena-palco">' + cena(n) +
+      '<div class="arena-proximo" style="--el:' + D.ELEMENTOS[D.elementosDe(b.id)[0] || 'neutro'].cor + '"><b class="rival-nome">' + b.nome + '</b><div class="rival-carta"><span class="carta-nivel">Nível ' + b.nivel + '</span><span class="carta-retrato">' + S.personagem(b.id, b.nivel, 'surge') + '</span><b class="carta-nome">' + F.PERSONAGENS[b.id].nome + '</b></div></div>' +
+      '<div class="arena-comando">' + ladoAuto + '<button type="button" class="duelar" data-arena="bot" data-id="' + n + '"><span aria-hidden="true">' + BL.icone('nav-batalhar') + '</span>Duelar</button>' + ladoAmigo + '</div>' + habilidades() + '</section>';
   }
 
   function divisao(d) {
@@ -85,8 +91,8 @@
   function tela() {
     F.criar(BL.estado, Date.now());
     const aba = (id, nome) => '<button type="button" role="tab" data-arena="modo" data-id="' + id + '" aria-selected="' + (id === modo) + '">' + nome + '</button>';
-    return '<h1>Batalhar</h1><div class="abas-livre arena-abas" role="tablist">' + aba('bots', '🏆 Arena') + aba('atacar', '⚔️ Atacar fazendas') + aba('amigo', '🤝 Contra um amigo') + '</div>' +
-      (modo === 'amigo' ? amigo() : modo === 'atacar' ? BL.batalha.atacar() : bots());
+    return '<div class="batalhar-fundo modo-' + modo + '"><h1 class="sr-only">Batalhar</h1><div class="abas-livre arena-abas" role="tablist">' + aba('bots', 'Arena') + aba('atacar', 'Atacar Fazendas') + aba('amigo', 'Contra um Amigo') + '</div>' +
+      (modo === 'amigo' ? amigo() : modo === 'atacar' ? BL.batalha.atacar() : bots()) + '</div>';
   }
 
   async function conectar(codigo, anfitriao) {
@@ -112,7 +118,10 @@
     if (acao === 'modo') { modo = id; BL.som('toque'); BL.desenhar(); }
     else if (acao === 'bot') BL.duelo.enfrentarBot(Number(id));
     else if (acao === 'auto') { BL.duelo.ligarAutomatico(!BL.duelo.automaticoLigado()); BL.som('toque'); BL.desenhar(); }
-    else if (acao === 'criar') conectar(A.novoCodigo(), true);
+    else if (acao === 'feramon') {
+      const ids = lutadores(), i = ids.indexOf(BL.duelo.escolhido());
+      if (ids.length > 1) { BL.duelo.definirPreferido(ids[(i + Number(id) + ids.length) % ids.length]); BL.som('toque'); BL.desenhar(); }
+    } else if (acao === 'criar') conectar(A.novoCodigo(), true);
   });
   /* O "toggle" não sobe na árvore: é ouvido na descida. */
   document.addEventListener('toggle', (ev) => { if (ev.target.matches && ev.target.matches('.arena-outras')) outrasAbertas = ev.target.open; }, true);

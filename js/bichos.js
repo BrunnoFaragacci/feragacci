@@ -98,16 +98,17 @@
     const el = window.Duelo.ELEMENTOS[window.Duelo.elementosDe(id)[0] || 'neutro'];
     const estilo = ' style="--el:' + el.cor + '"';
     if (!F.temBicho(BL.estado, id)) {
-      return '<div class="carta ausente"' + estilo + '><span class="carta-corpo"><span class="carta-nivel">Nv ?</span><span class="carta-retrato">' + S.personagem(id, 1) + '</span><b class="carta-nome">' + p.nome + '</b></span>' +
-        '<span class="carta-trava" aria-hidden="true">🔒</span><span class="barra carta-barra"><em>0/' + F.MAX_NIVEL + '</em></span><span class="botao pequeno carta-evoluir" aria-hidden="true">Evoluir</span></div>';
+      return '<div class="carta ausente"' + estilo + '><span class="carta-corpo"><span class="carta-elemento" aria-hidden="true">' + el.icone + '</span><span class="carta-nivel">Lvl ?</span><span class="carta-retrato">' + S.personagem(id, 1) + '</span><b class="carta-nome">' + p.nome + '</b></span>' +
+        '<span class="carta-trava" aria-hidden="true">🔒</span><span class="barra carta-barra"><em>0/…</em></span><span class="botao pequeno carta-evoluir" aria-hidden="true">Evoluir</span></div>';
     }
     const b = BL.estado.fazenda.bichos[id], n = F.nivelDoItem(b), s = F.evolucao(BL.estado, 'bicho', id);
+    const T = window.Treino, cheia = n >= F.MAX_NIVEL, xp = T.xpDe(b), exigido = T.xpNecessario(n);
     const pronta = !s.obra && !s.maximo && folhas() >= s.custo;
     const rotulo = s.obra ? 'Em obra' : s.maximo ? 'Máximo' : 'Evoluir<small>' + num(s.custo) + ' 🍃</small>';
     return '<div class="carta' + (pronta ? ' pronta' : '') + '"' + estilo + '><a class="carta-corpo" href="#/animais/' + id + '" aria-label="' + p.nome + ', nível ' + n + '">' +
-      '<span class="carta-elemento" aria-hidden="true">' + el.icone + '</span><span class="carta-nivel" title="Nível">Nv ' + n + '</span><span class="carta-retrato">' + imagem('bicho', id) + '</span>' +
+      '<span class="carta-elemento" aria-hidden="true">' + el.icone + '</span><span class="carta-nivel" title="Nível">Lvl ' + n + '</span><span class="carta-retrato">' + imagem('bicho', id) + '</span>' +
       '<b class="carta-nome">' + p.nome + '</b></a>' +
-      '<span class="barra amarela carta-barra" title="Nível ' + n + ' de ' + F.MAX_NIVEL + '"><span class="barra-cheia" style="width:' + (100 * n / F.MAX_NIVEL) + '%"></span><em>' + n + '/' + F.MAX_NIVEL + '</em></span>' +
+      '<span class="barra carta-barra" title="Experiência de treino"><span class="barra-cheia" style="width:' + (cheia ? 100 : Math.min(100, 100 * xp / exigido)) + '%"></span><em>' + (cheia ? 'MÁX' : num(xp) + '/' + num(exigido)) + '</em></span>' +
       '<button type="button" class="botao pequeno carta-evoluir" data-faz="evoluir" data-id="bicho:' + id + '"' + (pronta ? '' : ' disabled') + '>' + rotulo + '</button></div>';
   }
 
@@ -117,8 +118,42 @@
 
   const total = () => Object.keys(F.PERSONAGENS).filter((id) => F.temBicho(BL.estado, id)).length;
 
-  const painel = () => '<p class="sub">Cada tentativa custa folhas. Vença o animal selvagem em um duelo de um contra um para capturá-lo; capturar um repetido faz o seu subir um nível.</p>' +
-    captura() + '<section class="quadro-animais"><h3>Sua coleção · ' + total() + ' de ' + Object.keys(F.PERSONAGENS).length + '</h3><p class="sub">Toque em uma carta para ver os golpes e os itens.</p>' + colecao() + '</section>' + BL.treino.campo();
+  /* ---------- Baralho de batalha: o Feramon que vai duelar ---------- */
+  const JANELA = 4;
+  let baralhoInicio = 0;
+  const lutadores = () => Object.keys(F.PERSONAGENS).filter((id) => window.Duelo.LUTADORES[id] && F.temBicho(BL.estado, id))
+    .sort((a, b) => F.nivelDoItem(BL.estado.fazenda.bichos[b]) - F.nivelDoItem(BL.estado.fazenda.bichos[a]) || (a < b ? -1 : 1));
+
+  function baralho() {
+    const ids = lutadores();
+    if (!ids.length) return '';
+    const escolhido = BL.duelo.escolhido(), maximo = Math.max(0, ids.length - JANELA);
+    baralhoInicio = Math.max(0, Math.min(baralhoInicio, maximo));
+    const mostradas = ids.slice(baralhoInicio, baralhoInicio + JANELA);
+    const seta = (delta, simbolo, rotulo, desligada) => '<button type="button" class="baralho-seta" data-bichos="baralho" data-id="' + delta + '" aria-label="' + rotulo + '"' + (desligada ? ' disabled' : '') + '>' + simbolo + '</button>';
+    const cartas = mostradas.map((id) => {
+      const el = window.Duelo.ELEMENTOS[window.Duelo.elementosDe(id)[0] || 'neutro'], n = F.nivelDoItem(BL.estado.fazenda.bichos[id]), p = F.PERSONAGENS[id];
+      return '<button type="button" class="baralho-carta" style="--el:' + el.cor + '" data-bichos="escolher" data-id="' + id + '" aria-pressed="' + (id === escolhido) + '" title="Escolher ' + p.nome + ' para duelar">' +
+        '<span class="carta-elemento" aria-hidden="true">' + el.icone + '</span><span class="carta-nivel">Lvl ' + n + '</span><span class="carta-retrato">' + imagem('bicho', id) + '</span><b class="carta-nome">' + p.nome + '</b></button>';
+    }).join('');
+    return '<section class="baralho"><h2 class="fita">Baralho de batalha</h2><div class="baralho-faixa">' + seta(-1, '‹', 'Cartas anteriores', baralhoInicio === 0) +
+      '<div class="baralho-cartas">' + cartas + '</div>' + seta(1, '›', 'Próximas cartas', baralhoInicio >= maximo) + '</div>' +
+      '<p class="baralho-dica">Vai duelar: <b>' + nomeDe(escolhido) + '</b>. Toque em uma carta para trocar.</p></section>';
+  }
+
+  document.addEventListener('click', (ev) => {
+    const el = ev.target.closest('[data-bichos]');
+    if (!el || el.disabled) return;
+    if (el.dataset.bichos === 'escolher') BL.duelo.definirPreferido(el.dataset.id);
+    else baralhoInicio += Number(el.dataset.id) || 0;
+    BL.som('toque');
+    BL.desenhar();
+  });
+
+  const painel = () => '<section class="quadro-animais"><h2 class="sr-only">Sua coleção</h2>' + colecao() +
+    '<p class="sub">' + total() + ' de ' + Object.keys(F.PERSONAGENS).length + ' animais · toque em uma carta para ver golpes e itens</p></section>' +
+    baralho() + '<h3>Capturar e treinar</h3><p class="sub">Cada tentativa custa folhas. Vença o animal selvagem em um duelo de um contra um para capturá-lo; capturar um repetido faz o seu subir um nível.</p>' +
+    captura() + BL.treino.campo();
 
   /* ---------- Ficha única ---------- */
   const PARTES = { nivel: 'Nível e aparência', golpes: 'Golpes', itens: 'Itens' };

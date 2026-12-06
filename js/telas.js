@@ -19,10 +19,18 @@
   /* ---------- Barra de indicadores ---------- */
   function indicadores() {
     const e = BL.estado, mestre = BL.mestre.ativo();
-    return (mestre ? '<a href="#/perfil" class="ind amarelo" title="Modo game master ligado">👑</a>' : '') +
-      '<a href="#/loja" class="ind amarelo" title="Moedas">' + BL.icone('moeda') + ' ' + (mestre ? '∞' : Number(e.moedas)) + '</a>' +
-      '<a href="#/vila" class="ind verde" title="Folhas">' + BL.sprites.icone('item-folha', 'ic') + ' ' + (mestre ? '∞' : num(e.vila.folhas)) + '</a>' +
-      '<a href="#/perfil" class="ind ind-perfil"' + (rota() === 'perfil' ? ' aria-current="page"' : '') + '>' + BL.icone('perfil') + ' Perfil</a>';
+    const n = F.nivel(e), de = F.xpDoNivel(n), ate = F.xpDoNivel(n + 1);
+    const pct = Math.max(0, Math.min(100, 100 * ((e.fazenda.xp || 0) - de) / Math.max(1, ate - de)));
+    /* Placas com a moeda e a folha sobrepostas à esquerda, valor em campo escuro e botão "+". */
+    const placa = (href, classe, titulo, icone, valor) => '<a href="' + href + '" class="ind ' + classe + '" title="' + titulo + '">' +
+      '<span class="ind-icone">' + icone + '</span><b class="ind-valor">' + valor + '</b><i class="ind-mais" aria-hidden="true">+</i></a>';
+    return (mestre ? '<a href="#/perfil" class="ind ind-mestre" title="Modo game master ligado">👑</a>' : '') +
+      placa('#/loja', 'amarelo', 'Moedas', BL.icone('moeda'), mestre ? '∞' : num(e.moedas)) +
+      placa('#/vila', 'verde', 'Folhas', BL.sprites.icone('item-folha', 'ic'), mestre ? '∞' : num(e.vila.folhas)) +
+      '<a href="#/perfil" class="ind ind-perfil"' + (rota() === 'perfil' ? ' aria-current="page"' : '') + ' title="Perfil">' +
+      '<span class="ind-avatar">' + BL.avatar(e.personagem, 40, { rotulo: 'Seu personagem', semFundo: true }) + '</span>' +
+      '<span class="ind-nome"><b>' + esc(e.nome || 'Fazendeiro') + '</b><small>Nível ' + n + '</small>' +
+      '<span class="ind-xp"><i style="width:' + pct + '%"></i></span></span></a>';
   }
 
   /* ---------- Loja e personagem ---------- */

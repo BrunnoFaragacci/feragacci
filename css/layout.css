@@ -266,7 +266,6 @@ body.na-fazenda .moldura-campo .campo { background: var(--crepusculo), url("../i
 .indicadores { background: none; border: 0; box-shadow: none; padding-inline: 0; }
 .ind { background: #2a1a0b; color: #fff6e0; border: 3px solid var(--contorno); border-radius: 12px; box-shadow: 0 3px 0 var(--contorno); }
 .ind.amarelo { color: #ffe9a0; }
-.ind.amarelo::after { content: "+"; display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; margin-left: .35rem; border-radius: 6px; font-weight: 900; line-height: 1; color: #fff; background: linear-gradient(#7fd24a, #3f9a22); }
 .ind.verde { color: #d9f5a8; }
 
 /* Abas internas em madeira; a escolhida em pergaminho. */
@@ -310,7 +309,6 @@ body.na-animais #conteudo > .sub, body.na-batalhar #conteudo > .sub { padding: .
 .tr-legendas, .tr-patio { border-radius: 12px; }
 
 /* ---------- Batalhar ---------- */
-body.na-batalhar #conteudo { background: url("../imagens/tema/cenario-arena.webp") center top / 100% auto no-repeat #4b3a22; }
 body.na-batalhar #conteudo > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; border: 0; }
 body.na-batalhar h3 { color: #fff6e0; text-shadow: 0 2px 0 var(--contorno), 0 0 4px var(--contorno); }
 .arena-palco { gap: .5rem; }
@@ -358,8 +356,138 @@ body.na-batalhar .mini-carta small { color: #fff; text-shadow: 0 1px 0 #000; }
 .mini-carta .carta-nivel { top: .1rem; right: .2rem; font-size: .6rem; }
 
 /* Acertos após a primeira conferência. */
-.indicadores { background: linear-gradient(rgba(30, 18, 6, .92), rgba(30, 18, 6, .78)); border-radius: 0 0 14px 14px; padding-inline: .5rem; margin-inline: -.2rem; }
 .carta-evoluir small, .carta .carta-evoluir.botao small { color: #eaffd0; }
 .carta .carta-evoluir.botao:disabled small { color: #d8d0bb; }
 body.na-animais #conteudo > h3 { color: #fff6e0; text-shadow: 0 2px 0 var(--contorno), 0 0 4px var(--contorno); }
 .rival-carta .carta-retrato .personagem { width: 7.6rem; height: 6.3rem; max-width: none; }
+
+/* ======================================================================
+   Topo: placas de moedas e folhas e a caixa de madeira do avatar
+   ====================================================================== */
+.indicadores { gap: .55rem; align-items: center; background: linear-gradient(rgba(30, 18, 6, .92), rgba(30, 18, 6, .78)); border-radius: 0 0 14px 14px; padding-inline: .6rem; margin-inline: -.2rem; }
+body.na-animais .indicadores, body.na-batalhar .indicadores { position: static; background: none; margin-bottom: 0; }
+.ind.amarelo, .ind.verde { position: relative; display: flex; align-items: center; gap: .3rem; padding: .1rem .3rem .1rem 1.9rem; margin-left: .5rem; min-width: 0; }
+.ind-icone { position: absolute; left: -.6rem; top: 50%; transform: translateY(-50%); line-height: 0; }
+.ind-icone .ic, .ind-icone img { display: block; width: 2.3rem; height: 2.3rem; object-fit: contain; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45)); }
+.ind-valor { min-width: 2.6rem; padding: .12rem .45rem; border-radius: 8px; text-align: center; font-size: 1rem; background: rgba(0, 0, 0, .5); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .5); }
+.ind-mais { display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border: 2px solid var(--contorno); border-radius: 6px; font-style: normal; font-weight: 900; line-height: 1; color: #fff; background: linear-gradient(#8fe055, #3f9a22); }
+.ind-mestre { padding: .05rem .5rem; }
+.ind.ind-perfil { display: flex; align-items: center; gap: .45rem; margin-left: auto; padding: .15rem .65rem .15rem .2rem; background: var(--madeira) repeat var(--moldura); color: #fff6e0; }
+.ind.ind-perfil[aria-current="page"] { background: linear-gradient(#f6ead0, #d8c49a); color: #4a2f17; }
+.ind-avatar { flex: none; width: 2.6rem; height: 2.6rem; overflow: hidden; border: 2px solid var(--contorno); border-radius: 50%; background: linear-gradient(#bfe6ff, #7cc4f0); }
+.ind-avatar .avatar-svg { display: block; width: 100%; height: auto; margin-top: -.1rem; }
+.ind-nome { display: flex; flex-direction: column; gap: .05rem; min-width: 0; max-width: 6.2rem; line-height: 1.1; }
+.ind-nome b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; }
+.ind-nome small { font-size: .68rem; opacity: .9; }
+.ind-xp { display: block; height: .45rem; border: 2px solid var(--contorno); border-radius: 99px; background: rgba(0, 0, 0, .5); overflow: hidden; }
+.ind-xp i { display: block; height: 100%; background: linear-gradient(#ffe36a, #e9a41a); }
+@media (max-width: 400px) {
+  .ind.amarelo, .ind.verde { padding-left: 1.7rem; margin-left: .35rem; }
+  .ind-valor { min-width: 2rem; padding-inline: .3rem; font-size: .92rem; }
+  .ind-nome { max-width: 4.6rem; }
+}
+.ind-valor { flex: none; white-space: nowrap; }
+.ind.ind-perfil { min-width: 0; flex: 0 1 auto; }
+@media (max-width: 400px) {
+  .indicadores { gap: .3rem; padding-inline: .35rem; }
+  .ind-nome { max-width: 3.6rem; }
+  .ind.amarelo, .ind.verde { gap: .2rem; padding-right: .2rem; }
+  .ind-mais { width: 1.25rem; height: 1.25rem; }
+  .ind-avatar { width: 2.3rem; height: 2.3rem; }
+}
+
+/* ======================================================================
+   Animais: placa de madeira, painel de cartas e baralho de batalha
+   ====================================================================== */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.na-animais #conteudo > h1.placa-animais {
+  position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: .6rem; width: min(78%, 17rem); margin: .3rem auto -1.4rem; padding: .4rem 1rem;
+  font-size: 1.6rem; letter-spacing: .08em; text-transform: uppercase; color: #fff6e0; text-shadow: 0 3px 0 var(--contorno);
+  background: var(--madeira) repeat var(--moldura); border: 4px solid var(--contorno); border-radius: 12px; box-shadow: inset 0 0 0 2px rgba(255, 226, 170, .3), 0 4px 0 var(--contorno);
+}
+.placa-animais span { font-size: 1.1rem; }
+.quadro-animais { padding-top: 1.9rem; }
+.quadro-animais .sub { margin: .5rem 0 0; }
+.animais-mais { justify-content: center; margin: .2rem 0 1rem; }
+.animais-volta { margin: .2rem 0 .6rem; padding-top: 1.6rem; }
+body.na-animais #conteudo > .sub { margin-top: 0; }
+
+.carta.ausente .carta-retrato { background: radial-gradient(circle at 50% 55%, rgba(var(--el), .55), transparent 72%); }
+.carta.ausente .personagem, .carta.ausente .ico, .carta.ausente svg { filter: brightness(0) drop-shadow(0 0 3px rgb(var(--el))); opacity: .85; }
+.carta.ausente .carta-nivel { color: #e8cf9f; }
+
+.baralho { margin: 1.2rem 0 1rem; }
+.baralho .fita {
+  position: relative; z-index: 2; width: min(88%, 18rem); margin: 0 auto -1rem; padding: .35rem 1.2rem; text-align: center; font-size: .95rem; letter-spacing: .07em; text-transform: uppercase;
+  color: #fff; text-shadow: 0 2px 0 #0b3a44; background: linear-gradient(#2f8da0, #1a6272); border: 3px solid #0b3a44; border-radius: 6px; box-shadow: 0 3px 0 #0b3a44;
+}
+.baralho-faixa { display: flex; align-items: center; gap: .3rem; padding: 1.4rem .4rem .5rem; background: var(--madeira) repeat var(--moldura); border: 3px solid var(--contorno); border-radius: 12px; box-shadow: inset 0 0 0 2px rgba(255, 226, 170, .25), 0 3px 0 var(--contorno); }
+.baralho-cartas { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; min-width: 0; }
+.baralho-carta {
+  position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: .2rem .15rem 0; overflow: hidden; font: inherit; color: #fff; cursor: pointer;
+  border: 3px solid var(--contorno); border-radius: 9px; background: linear-gradient(rgba(var(--el), .6), rgba(var(--el), .2) 70%, #2a1a0b);
+}
+.baralho-carta[aria-pressed="true"] { box-shadow: 0 0 0 3px #ffe36a, 0 0 10px 3px rgba(255, 227, 106, .7); }
+.baralho-carta .carta-retrato { height: 3.4rem; }
+.baralho-carta .carta-retrato .personagem, .baralho-carta .carta-retrato .ico, .baralho-carta .carta-retrato svg, .baralho-carta .carta-retrato img { height: 3.3rem; max-width: 100%; width: auto; }
+.baralho-carta .carta-nome { display: block; width: calc(100% + .3rem); margin-inline: -.15rem; padding: .12rem .1rem; font-size: .58rem; line-height: 1.1; text-align: center; text-shadow: 0 1px 0 #000; background: rgba(0, 0, 0, .55); }
+.baralho-carta .carta-nivel { font-size: .56rem; }
+.baralho-carta .carta-elemento { width: 1rem; height: 1rem; font-size: .6rem; }
+.baralho-seta { flex: none; width: 1.8rem; height: 2.8rem; padding: 0 0 .15rem; font-size: 1.9rem; line-height: 1; font-weight: 900; color: #4a2f17; cursor: pointer; background: linear-gradient(#f6ead0, #d8c49a); border: 3px solid var(--contorno); border-radius: 8px; box-shadow: 0 3px 0 var(--contorno); }
+.baralho-seta:disabled { opacity: .4; cursor: default; }
+.baralho-dica { margin: .5rem 0 0; padding: .25rem .6rem; text-align: center; font-size: .78rem; color: #ffe9bd; border-radius: 8px; background: rgba(40, 26, 12, .85); }
+
+/* ======================================================================
+   Batalhar: cena da plataforma, troféus, baús e habilidades
+   ====================================================================== */
+body.na-animais #conteudo, body.na-batalhar #conteudo { border: 0; border-radius: 0; box-shadow: none; margin-top: 0; margin-inline: -1rem; }
+body.na-batalhar #conteudo { padding: 0 0 1rem; background: #3b3020; }
+.batalhar-fundo { position: relative; padding: 0 .7rem; background: url("../imagens/tema/cenario-arena-2.webp") center top / 100% auto no-repeat; }
+.batalhar-fundo > .sub { margin-inline: 0; }
+.batalhar-fundo.modo-bots .abas-livre { position: absolute; top: .5rem; left: .5rem; right: .5rem; z-index: 3; display: flex; flex-wrap: nowrap; gap: .3rem; margin: 0; }
+.batalhar-fundo .abas-livre button { flex: 1 1 0; min-width: 0; padding: .4rem .2rem; font-size: clamp(.64rem, 3.1vw, .86rem); white-space: nowrap; }
+.batalhar-fundo:not(.modo-bots) { padding-top: .7rem; padding-bottom: .7rem; background-image: linear-gradient(rgba(20, 12, 4, .55), rgba(20, 12, 4, .55)), url("../imagens/tema/cenario-arena-2.webp"); }
+
+.arena-cena { position: relative; aspect-ratio: 768 / 800; margin-inline: -.7rem; }
+.cena-divisao { position: absolute; top: 12.5%; left: 50%; translate: -50% 0; padding: .1rem .8rem; font-size: .72rem; font-weight: 900; white-space: nowrap; color: #ffe9bd; background: rgba(30, 18, 6, .85); border: 2px solid var(--contorno); border-radius: 99px; }
+.cena-escudo { position: absolute; left: 9.5%; top: 36%; display: grid; place-items: center; align-content: center; gap: 0; width: 17%; aspect-ratio: .82; color: #fff; text-shadow: 0 1px 0 #000; background: #1c1208; clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .5)); }
+.cena-escudo::before { content: ""; position: absolute; inset: 3px; z-index: 0; background: linear-gradient(#5a8fd0, #2b4f8a); clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
+.cena-escudo > * { position: relative; z-index: 1; line-height: 1; }
+.cena-escudo span { font-size: 1.5rem; }
+.cena-escudo .ic, .cena-escudo img { width: 1.6rem; height: 1.6rem; }
+.cena-escudo b { font-size: .7rem; }
+.cena-trofeus, .cena-baus { position: absolute; top: 19%; bottom: 22%; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: center; margin: 0; padding: 0; list-style: none; }
+.cena-trofeus { left: 50%; translate: -50% 0; }
+.cena-baus { right: 9%; }
+.cena-trofeus li, .cena-baus li { display: grid; place-items: center; line-height: 0; }
+.cena-trofeus .ic { width: 1.9rem; height: 1.9rem; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .55)); }
+.cena-trofeus .futuro .ic { filter: grayscale(1) brightness(.65); opacity: .75; }
+.cena-trofeus .atual .ic { filter: drop-shadow(0 0 7px #ffe36a) drop-shadow(0 2px 0 rgba(0, 0, 0, .55)); }
+.cena-baus li { width: 2.1rem; height: 1.9rem; background: #fff6e0; border: 2px solid var(--contorno); border-radius: 50%; box-shadow: 0 2px 0 var(--contorno); }
+.cena-baus .ic { width: 1.35rem; height: 1.35rem; }
+.cena-baus .futuro { opacity: .8; }
+.cena-barra { position: absolute; left: 50%; bottom: 4%; translate: -50% 0; display: flex; align-items: center; gap: .4rem; padding: .1rem .9rem .1rem .5rem; color: #ffe9bd; font-weight: 900; background: rgba(25, 15, 5, .92); border: 3px solid var(--contorno); border-radius: 99px; }
+.cena-barra .ic { width: 1.5rem; height: 1.5rem; }
+
+.arena-proximo { width: 12rem; margin-top: -.4rem; }
+.rival-carta .carta-nivel { right: .3rem; top: .15rem; font-size: .66rem; color: #fff; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
+
+.arena-comando { align-items: stretch; }
+.arena-lado { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; text-align: center; line-height: 1.05; }
+.arena-lado b { font-size: .68rem; }
+.arena-lado small.liga { margin-top: .15rem; padding: .05rem .55rem; border-radius: 99px; font-size: .58rem; letter-spacing: .04em; text-transform: uppercase; color: #e8cf9f; background: #2a1a0b; }
+.arena-lado[aria-pressed="true"] small.liga { color: #fff; background: #2f7d14; }
+.duelar { color: #fff; font-size: 1.7rem; letter-spacing: .04em; text-transform: uppercase; background: linear-gradient(#ffe25a, #f2a413); border-color: var(--contorno); box-shadow: 0 5px 0 #a8650c, 0 7px 0 var(--contorno); }
+
+.habilidades-faixa { margin-top: .2rem; }
+.habilidades-faixa .baralho-faixa { padding-top: .5rem; }
+.habilidades-cartas { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; min-width: 0; }
+.habilidade { display: flex; flex-direction: column; align-items: center; gap: .15rem; min-width: 0; padding: .3rem .2rem; color: #4a2f17; background: linear-gradient(#f6ead0, #d8c49a); border: 3px solid var(--contorno); border-radius: 9px; }
+.habilidade b { display: flex; align-items: center; min-height: 1.5em; font-size: .62rem; line-height: 1.1; text-align: center; }
+.hab-icone { font-size: 1.8rem; line-height: 1; }
+.hab-energia { position: relative; width: 100%; height: .9rem; overflow: hidden; background: #2a1a0b; border: 2px solid var(--contorno); border-radius: 99px; }
+.hab-energia i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#7fd8ff, #2a8bd8); }
+.hab-energia em { position: relative; display: block; font-size: .58rem; font-style: normal; font-weight: 900; line-height: .8rem; color: #fff; text-align: center; text-shadow: 0 1px 0 #000; }
+.arena-proximo { width: 9.4rem; }
+.rival-carta .carta-retrato { height: 5rem; }
+.rival-carta .carta-retrato .personagem { height: 4.8rem; width: 6rem; }
