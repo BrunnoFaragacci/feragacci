@@ -9,12 +9,12 @@ const MIN = 60000;
 let agora = 1000000000000;
 const novoEstado = (bichos) => ({ vila: { folhas: 0, mexido: 0 }, fazenda: { bichos } });
 
-/* Cada animal conhece três habilidades próprias; as demais exigem treino. */
-Object.keys(D.NATURAIS).forEach((id) => assert(new Set(D.NATURAIS[id]).size === 3 && D.NATURAIS[id].every((g) => D.APRENDIVEIS.includes(g)), id));
+/* Cada animal conhece o Ataque rápido e duas ou três habilidades próprias; as demais exigem treino. */
+Object.keys(D.NATURAIS).forEach((id) => assert(D.NATURAIS[id][0] === D.ATAQUE_RAPIDO && new Set(D.NATURAIS[id]).size === D.NATURAIS[id].length && D.NATURAIS[id].length >= 3 && D.NATURAIS[id].length <= 4 && D.NATURAIS[id].every((g) => D.APRENDIVEIS.includes(g)), id));
 assert.deepStrictEqual(T.conhecidos({ n: 1 }, 'galo'), D.NATURAIS.galo);
 assert.deepStrictEqual(T.conhecidos({ n: 1, a: ['raio', 'inventado', 'fogo', 'sopro'] }, 'galo'), D.NATURAIS.galo.concat('raio'));
 Object.keys(D.GOLPES_ESPECIAIS).forEach((g) => assert.strictEqual(T.duracao('golpe', g) > 0, D.APRENDIVEIS.includes(g), g));
-assert.deepStrictEqual(D.validarGolpes(['raio', 'fogo'], D.NATURAIS.galo), ['fogo', 'investida', 'clones']);
+assert.deepStrictEqual(D.validarGolpes(['raio', 'fogo'], D.NATURAIS.galo), ['investida', 'fogo', 'clones']);
 
 /* Começo e impedimentos. */
 const e = novoEstado({ galo: { n: 1 }, cabra: { n: 1 }, touro: { n: 1 }, cao: { n: F.MAX_NIVEL } });

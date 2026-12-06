@@ -179,7 +179,7 @@
     return '<div class="cartao centro"><p>✨ Transformação: <b>' + forma.nome + '</b> · ' + final.icone + ' ' + final.nome + '</p><div class="tr-ver">' +
       botaoDeVer('transformacao', 'Ver transformação') + botaoDeVer(forma.especial, 'Ver especial') +
       '<button type="button" class="botao vermelho pequeno" data-treino="combate">⚔️ Combate livre</button></div></div>' +
-      '<h3>Golpes especiais · ' + sabidos.length + ' de ' + D.APRENDIVEIS.length + '</h3><p class="sub">O animal conhece três habilidades próprias e pode aprender as demais, uma de cada vez. No combate livre, todas podem ser experimentadas, assim como a transformação.</p>' +
+      '<h3>Golpes especiais · ' + sabidos.length + ' de ' + D.APRENDIVEIS.length + '</h3><p class="sub">O animal já conhece o Ataque rápido e as habilidades próprias, e pode aprender as demais, uma de cada vez. Em cada duelo, leva o Ataque rápido e mais uma habilidade (duas, no nível máximo). No combate livre, todas podem ser experimentadas, assim como a transformação.</p>' +
       avisoDeLotacao(id) + '<div class="du-golpes">' + cartas + '</div>';
   }
 

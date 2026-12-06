@@ -21,6 +21,12 @@
     jacare: 'Grande e resistente, domina a água. É lento, porém aguenta muito.',
     mico: 'Pequeno, veloz e elétrico. Tem pouca vida e confunde o rival com clones.',
     guara: 'Combate de perto e de longe, sem vantagem nem fraqueza de elemento.',
+    kraken: 'Colosso dos abismos, de elemento água. Lento e resistente, fisga o rival com as âncoras.',
+    lobo: 'Lobo de pelagem elétrica, veloz e cheio de energia. Domina os raios.',
+    tigre: 'Guerreiro samurai de elemento neutro, preciso e veloz com a lâmina.',
+    chacal: 'Guardião das almas, de elemento sombra. Domina a mente do rival.',
+    golem: 'Gigante de pedra e cristal, de elemento terra. Lento, porém muito resistente.',
+    komodo: 'Dragão de lava, de elemento fogo. Pesado e de couraça grossa.',
     touro: 'O mais forte e resistente, porém o mais lento.',
     cao: 'Ágil. É o guardião da fazenda e a mordida dele protege contra os ataques.',
     galinha: 'Come trigo e põe ovos. É o primeiro animal de produção da fazenda.',
@@ -29,7 +35,7 @@
     abelha: 'A colmeia usa girassóis e produz mel, o produto de animal mais valioso.'
   };
   /* Papel nas batalhas entre fazendas. */
-  const PAPEIS = { galo: 'ataca fazendas rivais', cabra: 'derruba cercas', falcao: 'voa sobre as cercas', touro: 'investe contra as defesas', cao: 'defende a sua fazenda', harpia: 'ainda não participa', boitata: 'ainda não participa', onca: 'ainda não participa', jacare: 'ainda não participa', mico: 'ainda não participa', guara: 'ainda não participa' };
+  const PAPEIS = { galo: 'ataca fazendas rivais', cabra: 'derruba cercas', falcao: 'voa sobre as cercas', touro: 'investe contra as defesas', cao: 'defende a sua fazenda', harpia: 'ainda não participa', boitata: 'ainda não participa', onca: 'ainda não participa', jacare: 'ainda não participa', mico: 'ainda não participa', guara: 'ainda não participa', kraken: 'ainda não participa', lobo: 'ainda não participa', tigre: 'ainda não participa', chacal: 'ainda não participa', golem: 'ainda não participa', komodo: 'ainda não participa' };
   /* Botão que demonstra o golpe com um Feramon da coleção: de preferência, um que já o conhece. */
   function botaoDeVer(golpe, preferido) {
     const meus = Object.keys(D.NATURAIS).filter((id) => F.temBicho(BL.estado, id));
@@ -46,9 +52,10 @@
       '<p>' + BL.elementosDe(id) + ' ' + SOBRE[id] + '</p><div class="gl-evolucoes">' + evolucoes + '</div>' +
       '<ul class="gl-dados"><li>❤️ Vida: <b>' + um.vida + '</b> no nível 1 e <b>' + max.vida + '</b> no nível ' + F.MAX_NIVEL + '</li>' +
       '<li>⚔️ Golpe comum: <b>' + Math.round(um.golpe) + '</b> no nível 1 e <b>' + Math.round(max.golpe) + '</b> no nível ' + F.MAX_NIVEL + '</li>' +
+      '<li>🧬 Passiva: <b>' + D.PASSIVA_DE[id].nome + '</b>. ' + D.PASSIVAS[D.PASSIVA_DE[id].tipo].resumo + '</li>' +
       '<li>🏰 Nas batalhas entre fazendas: ' + PAPEIS[id] + '</li>' +
       '<li>🧺 Como conseguir: captura' + (tem ? '; capturar um repetido sobe um nível' : '') + (n >= F.MAX_NIVEL ? '' : ' (tentativa por ' + num(B.custoDaCaptura(BL.estado, id)) + ' 🍃)') + '</li></ul>' +
-      '<details><summary>Habilidades e transformação</summary><ul class="gl-golpes">' + habilidades(D.NATURAIS[id], id) + '</ul>' +
+      '<details><summary>Habilidades, passiva e transformação</summary><ul class="gl-golpes">' + habilidades(D.NATURAIS[id], id) + '</ul>' +
       '<p><b>✨ ' + t.nome + '</b>' + (tem ? botaoDeVer('transformacao', id) : '') + ' libera ' + final.icone + ' <b>' + final.nome + '</b>: ' + final.resumo + (tem ? botaoDeVer(t.especial, id) : '') + '</p></details></article>';
   }
 
@@ -69,7 +76,7 @@
     return '<li><span aria-hidden="true">' + m.icone + '</span> <b>' + m.nome + '</b> ' + BL.elemento(m.el) + ' (⚡ ' + m.custo + '): ' + m.resumo +
       ' <small>' + (donos.length ? 'Própria de: ' + donos.join(', ') + '. Os demais aprendem' : 'Aprendida') + ' em ' + BL.bichos.tempo(m.aula * 60000) + ' de treino.</small>' + botaoDeVer(g) + '</li>';
   }
-  const todasAsHabilidades = () => '<h2>Habilidades</h2><p class="sub">São ' + D.APRENDIVEIS.length + ' habilidades. Em cada duelo, o animal leva três das que conhece; no combate livre, é possível experimentar todas.</p>' +
+  const todasAsHabilidades = () => '<h2>Habilidades</h2><p class="sub">São ' + D.APRENDIVEIS.length + ' habilidades. Em cada duelo, o animal leva o Ataque rápido e mais uma das que conhece; no nível máximo, leva mais uma. No combate livre, é possível experimentar todas.</p>' +
     '<div class="cartao gl-animal"><details><summary>Ver todas as habilidades</summary><ul class="gl-golpes">' +
     D.APRENDIVEIS.slice().sort((a, b) => G[a].nome.localeCompare(G[b].nome, 'pt-BR')).map(habilidade).join('') + '</ul></details></div>';
 

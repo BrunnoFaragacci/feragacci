@@ -674,6 +674,9 @@ body.na-fazenda .ind.verde { display: none; }
 .du-carta i { position: absolute; top: -9px; right: -9px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--cor); color: #fff; font-style: normal; font-weight: 900; font-size: .85rem; }
 .du-carta[aria-pressed="true"] { border-color: var(--cor); box-shadow: inset 0 0 0 2px var(--cor); }
 .du-carta:disabled { opacity: .5; cursor: default; }
+.du-carta.fixa, .du-carta.fixa:disabled { opacity: 1; border-color: var(--cor); }
+.du-auto { margin: .4rem auto; }
+.du-auto[aria-pressed="true"] { background: var(--cor); border-color: var(--cor); color: #fff; }
 .du-combos { margin: 0; font-size: .85rem; }
 .selo-el, .du-carta em.selo-el { display: inline-block; padding: 0 .45rem; border: 1px solid rgb(var(--el)); border-radius: 99px; background: rgba(var(--el), .22); color: var(--texto); font-size: .7rem; font-style: normal; font-weight: 900; line-height: 1.5; white-space: nowrap; }
 .du-botao .du-el { position: absolute; top: 2px; left: 5px; z-index: 1; font-size: .75rem; font-style: normal; line-height: 1.2; }

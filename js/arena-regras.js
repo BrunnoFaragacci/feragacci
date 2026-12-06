@@ -33,12 +33,12 @@
     /* Os animais se alternam, para que cada campeão use um diferente; a última adversária usa a Fênix. */
     const id = n === NOMES.length - 1 ? 'galo' : ANIMAIS[(n + divisao) % ANIMAIS.length];
     const campeao = n % POR_DIVISAO === POR_DIVISAO - 1, naturais = D.NATURAIS[id], extras = EXTRAS[id];
-    /* Bronze e Prata usam as habilidades próprias; Ouro e Platina trocam uma; Diamante e Lenda, duas. */
-    const golpes = divisao < 2 ? naturais.slice() : divisao < 4 ? [naturais[0], naturais[1], extras[0]] : [naturais[0], extras[0], extras[1]];
+    /* O Ataque rápido é de todos. Bronze e Prata levam mais uma habilidade própria; Ouro e Platina, duas; Diamante e Lenda trocam a própria por outras. */
+    const golpes = divisao < 2 ? naturais.slice(0, 2) : divisao < 4 ? [naturais[0], naturais[1], extras[0]] : [naturais[0], extras[0], extras[1]];
     return {
       n, id, nome: NOMES[n], divisao, campeao, golpes,
       nivel: 1 + Math.round(t * 14),
-      vantagem: { vida: arredondar(0.8 + 0.8 * t + (campeao ? 0.08 : 0)), golpe: arredondar(0.65 + 0.75 * t), especial: arredondar(0.6 + 0.7 * t) },
+      vantagem: { vida: arredondar(0.8 + 0.7 * t + (campeao ? 0.08 : 0)), golpe: arredondar(0.65 + 0.65 * t), especial: arredondar(0.6 + 0.55 * t) },
       ia: {
         esquiva: arredondar(0.05 + 0.45 * t), confronto: arredondar(0.7 * t), demora: arredondar(1.3 - t), varia: arredondar(1.4 - t),
         /* A partir da Prata, os bots também se transformam. */

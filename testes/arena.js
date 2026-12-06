@@ -16,7 +16,7 @@ assert.strictEqual(A.BOTS.length, A.DIVISOES.length * A.POR_DIVISAO);
 assert.strictEqual(new Set(A.BOTS.map((b) => b.nome)).size, A.BOTS.length);
 A.BOTS.forEach((b, n) => {
   assert.strictEqual(b.n, n);
-  assert(D.LUTADORES[b.id] && new Set(b.golpes).size === 3 && b.golpes.every((g) => D.APRENDIVEIS.includes(g)), b.nome);
+  assert(D.LUTADORES[b.id] && b.golpes[0] === 'investida' && b.golpes.length >= 2 && b.golpes.length <= 3 && new Set(b.golpes).size === b.golpes.length && b.golpes.every((g) => D.APRENDIVEIS.includes(g)), b.nome);
   assert(b.nivel >= 1 && b.nivel <= 15 && (!n || b.nivel >= A.BOTS[n - 1].nivel));
 });
 
@@ -70,7 +70,10 @@ function lutar(luta, atento) {
     }
     const combo = meu.golpes.find((g) => D.combina(luta, 0, g));
     if (combo && D.especial(luta, 0, combo)) continue;
-    if (meu.energia >= 90 || meu.clones.length) meu.golpes.some((g) => D.especial(luta, 0, g));
+    /* Com energia de sobra, usa primeiro as habilidades escolhidas e, na falta delas, o Ataque rápido. */
+    if (meu.energia >= 90 || meu.clones.length) {
+      if (!meu.golpes.filter((g) => g !== 'investida').some((g) => D.especial(luta, 0, g))) D.especial(luta, 0, 'investida');
+    }
   }
   return luta.vencedor === 0;
 }

@@ -8,7 +8,7 @@
   const G = D.GOLPES_ESPECIAIS;
 
   /* Golpe que cada Feramon usa em seguida, para mostrar as cópias em ação. */
-  const GOLPE_SEGUINTE = { galo: 'fogo', cabra: 'gelo', falcao: 'raio', touro: 'rolamento', cao: 'escavar', harpia: 'investida', boitata: 'lancachamas', onca: 'investida', jacare: 'agua', mico: 'raio', guara: 'machado', galcao: 'fogo' };
+  const GOLPE_SEGUINTE = { galo: 'fogo', cabra: 'gelo', falcao: 'raio', touro: 'rolamento', cao: 'escavar', harpia: 'investida', boitata: 'lancachamas', onca: 'investida', jacare: 'agua', mico: 'raio', guara: 'machado', kraken: 'redemoinho', lobo: 'raio', tigre: 'disparada', chacal: 'orbes', golem: 'pedras', komodo: 'fogo', galcao: 'fogo' };
   /* Lugares de partida: o do Feramon e o do boneco. */
   const PARTIDA = { x: 250, y: 390 };
   const BONECO = { x: 690, y: 360 };

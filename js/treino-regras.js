@@ -23,7 +23,7 @@
   const bichoDe = (estado, id) => (proprio(F.PERSONAGENS, id) && F.temBicho(estado, id) ? estado.fazenda.bichos[id] : null);
   const xpDe = (bicho) => Math.max(0, Math.floor(Number(bicho && bicho.x)) || 0);
 
-  /* Golpes que o animal sabe: as três habilidades próprias e, em seguida, as aprendidas no treino. */
+  /* Golpes que o animal sabe: o Ataque rápido, as habilidades próprias e, em seguida, as aprendidas no treino. */
   function conhecidos(bicho, id) {
     const naturais = D.NATURAIS[id] || [], aprendidos = bicho && Array.isArray(bicho.a) ? bicho.a : [];
     return naturais.concat(D.APRENDIVEIS.filter((g) => aprendidos.includes(g) && !naturais.includes(g)));

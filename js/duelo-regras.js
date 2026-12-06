@@ -18,16 +18,22 @@
   const LUTADORES = {
     galo: { vida: 380, golpe: 17, ritmo: 0.9, vel: 190 },
     cabra: { vida: 410, golpe: 17.5, ritmo: 1, vel: 175 },
-    falcao: { vida: 360, golpe: 17, ritmo: 0.9, vel: 225, voa: true },
-    touro: { vida: 435, golpe: 18, ritmo: 1.15, vel: 150 },
+    falcao: { vida: 410, golpe: 17.6, ritmo: 0.9, vel: 225, voa: true },
+    touro: { vida: 435, golpe: 18.4, ritmo: 1.1, vel: 155 },
     cao: { vida: 380, golpe: 17, ritmo: 0.9, vel: 200 },
     /* Lutam somente nos duelos: não atacam fazendas. */
     harpia: { vida: 385, golpe: 17.2, ritmo: 0.95, vel: 205, voa: true },
     boitata: { vida: 390, golpe: 17.3, ritmo: 1, vel: 190, voa: true },
-    onca: { vida: 375, golpe: 16.4, ritmo: 0.9, vel: 205 },
+    onca: { vida: 370, golpe: 16.2, ritmo: 0.9, vel: 205 },
     jacare: { vida: 420, golpe: 17.4, ritmo: 1.05, vel: 165 },
     mico: { vida: 365, golpe: 16.4, ritmo: 0.85, vel: 220 },
-    guara: { vida: 372, golpe: 16.8, ritmo: 0.95, vel: 205 }
+    guara: { vida: 372, golpe: 16.8, ritmo: 0.95, vel: 205 },
+    kraken: { vida: 395, golpe: 17, ritmo: 0.95, vel: 185 },
+    lobo: { vida: 362, golpe: 16.4, ritmo: 0.9, vel: 210 },
+    tigre: { vida: 380, golpe: 17.2, ritmo: 0.92, vel: 200 },
+    chacal: { vida: 375, golpe: 16.8, ritmo: 0.95, vel: 190 },
+    golem: { vida: 440, golpe: 17.8, ritmo: 1.15, vel: 150 },
+    komodo: { vida: 400, golpe: 17.3, ritmo: 1, vel: 175 }
   };
   /* ---------- Fusão (em teste) ---------- */
   /* Dois Feramons no nível máximo formam um terceiro, usado somente no combate livre: nada é gasto. Os
@@ -45,7 +51,7 @@
   /* Alvo parado do combate livre. */
   const BONECO = { vida: 700, golpe: 0, ritmo: 9, vel: 120 };
   /* Vantagens do animal selvagem. */
-  const SELVAGEM = { vida: 1.25, golpe: 1, especial: 0.82 };
+  const SELVAGEM = { vida: 1.1, golpe: 0.92, especial: 0.74 };
   /* Comportamento do animal comandado pelo jogo. esquiva e confronto: frequência com que desvia dos
      especiais ou os enfrenta com um jato; demora e varia: tempo que leva para usar um golpe. */
   const IA_SELVAGEM = { esquiva: 0.28, confronto: 0.4, demora: 0.4, varia: 1.1, transforma: true };
@@ -161,7 +167,19 @@
     pancada: { nome: 'Pancada elétrica', icone: '⚡', forma: 'volta', final: true, como: 'descarga', custo: 0, carga: 0.8, trava: 0.4, recuo: 0.5, duracao: 0.9, forca: 5.6, raio: 300, abre: 0.24,
       atordoa: 1.2, empurrao: 90, resumo: 'Uma descarga de grande alcance atordoa quem estiver ao redor.' },
     laminagiratoria: { nome: 'Lâmina giratória', icone: '🪓', forma: 'bumerangue', final: true, como: 'machado', custo: 0, carga: 0.75, trava: 0.4, recuo: 0.6, duracao: 1.4, forca: 5.8, largura: 100, alem: 190,
-      ondas: 2, atordoa: 0.5, quebra: true, resumo: 'Arremessa uma lâmina enorme que acerta o rival na ida e na volta.' }
+      ondas: 2, atordoa: 0.5, quebra: true, resumo: 'Arremessa uma lâmina enorme que acerta o rival na ida e na volta.' },
+    mare: { nome: 'Maré de tentáculos', icone: '🌊', forma: 'volta', final: true, como: 'redemoinho', custo: 0, carga: 0.8, trava: 0.35, recuo: 0.6, duracao: 1.1, forca: 5.8, raio: 320, abre: 0.4,
+      atordoa: 1.1, empurrao: 230, molha: true, resumo: 'Tentáculos gigantes varrem uma área enorme, afastam o rival e o deixam molhado.' },
+    uivo: { nome: 'Uivo da tempestade', icone: '🌩️', forma: 'jato', final: true, como: 'raio', custo: 0, carga: 0.8, trava: 0.45, recuo: 0.7, duracao: 0.7, forca: 6, largura: 140, velocidade: 20000,
+      partes: 5, atordoa: 1.2, empurrao: 120, resumo: 'Um uivo invoca uma coluna de raios muito larga, no mesmo instante.' },
+    cortes: { nome: 'Corte dos mil golpes', icone: '⚔️', forma: 'corpo', final: true, como: 'disparada', custo: 0, carga: 0.7, trava: 0.4, recuo: 0.9, duracao: 0.9, forca: 5.8, largura: 100, percurso: 0.7, alem: 190,
+      impulso: 0.9, atordoa: 1, empurrao: 120, quebra: true, resumo: 'Uma corrida cortante que atravessa o rival com uma sequência de golpes de lâmina.' },
+    julgamento: { nome: 'Julgamento das almas', icone: '🔮', forma: 'area', final: true, como: 'esfera', custo: 0, carga: 0.8, trava: 0.45, recuo: 0.6, duracao: 3, forca: 5.8, raio: 170, atraso: 0.6,
+      redondo: true, prende: { tipo: 'esfera', dura: 2.6, partes: 6, intervalo: 0.42 }, resumo: 'Uma esfera de almas ergue o rival e o fere enquanto o segura.' },
+    cristais: { nome: 'Chuva de cristais', icone: '💎', forma: 'area', final: true, como: 'tempestade', custo: 0, carga: 0.8, trava: 0.5, recuo: 0.6, duracao: 2.3, forca: 3.1, raio: 195, atraso: 1.1,
+      ondas: 2, intervalo: 0.5, redondo: true, atordoa: 1, quebra: true, resumo: 'Duas ondas de cristais desabam sobre uma área enorme.' },
+    erupcao: { nome: 'Erupção', icone: '🌋', forma: 'area', final: true, como: 'pedras', custo: 0, carga: 0.8, trava: 0.45, recuo: 0.6, duracao: 2, forca: 2, raio: 200, atraso: 0.5,
+      ondas: 3, intervalo: 0.4, redondo: true, atordoa: 0.7, quebra: true, resumo: 'O chão se rompe em três erupções de magma sob o rival.' }
   };
   /* ---------- Elementos ---------- */
   /* Cada elemento vence um outro, em ciclo: Água > Fogo > Sombra > Terra > Raio > Água. Os golpes neutros
@@ -177,14 +195,14 @@
   /* Dano do golpe contra o elemento que ele vence e contra o elemento que o vence. */
   const AFINIDADE = { forte: 1.25, fraco: 0.8 };
   /* O elemento (ou os elementos) de cada Feramon. O boneco de treino não tem. */
-  const ELEMENTO_DE = { galo: ['fogo'], cabra: ['agua'], falcao: ['raio'], touro: ['terra'], cao: ['sombra'], harpia: ['neutro'], boitata: ['fogo'], onca: ['sombra'], jacare: ['agua'], mico: ['raio'], guara: ['neutro'], galcao: ['fogo', 'raio'] };
+  const ELEMENTO_DE = { galo: ['fogo'], cabra: ['agua'], falcao: ['raio'], touro: ['terra'], cao: ['sombra'], harpia: ['neutro'], boitata: ['fogo'], onca: ['sombra'], jacare: ['agua'], mico: ['raio'], guara: ['neutro'], kraken: ['agua'], lobo: ['raio'], tigre: ['neutro'], chacal: ['sombra'], golem: ['terra'], komodo: ['fogo'], galcao: ['fogo', 'raio'] };
   const GOLPES_POR_ELEMENTO = {
-    agua: ['agua', 'gelo', 'redemoinho', 'espirito', 'anzol', 'nevasca', 'trombadagua'],
-    fogo: ['fogo', 'lancachamas', 'turbilhao', 'feixe', 'sopro', 'mardechamas'],
-    raio: ['descarga', 'raio', 'couraca', 'trovoada', 'pancada'],
-    terra: ['pedras', 'rolamento', 'escavar', 'salto', 'tempestade', 'tronco', 'meteoros'],
-    sombra: ['clones', 'orbes', 'drenar', 'esfera', 'psiquico', 'telecinese', 'veneno', 'manto', 'porquinho', 'matilha', 'bote'],
-    neutro: ['investida', 'grito', 'tornado', 'reflexo', 'flechas', 'barril', 'canhao', 'disparada', 'machado', 'transformacao', 'vendaval', 'laminagiratoria']
+    agua: ['agua', 'gelo', 'redemoinho', 'espirito', 'anzol', 'nevasca', 'trombadagua', 'mare'],
+    fogo: ['fogo', 'lancachamas', 'turbilhao', 'feixe', 'sopro', 'mardechamas', 'erupcao'],
+    raio: ['descarga', 'raio', 'couraca', 'trovoada', 'pancada', 'uivo'],
+    terra: ['pedras', 'rolamento', 'escavar', 'salto', 'tempestade', 'tronco', 'meteoros', 'cristais'],
+    sombra: ['clones', 'orbes', 'drenar', 'esfera', 'psiquico', 'telecinese', 'veneno', 'manto', 'porquinho', 'matilha', 'bote', 'julgamento'],
+    neutro: ['investida', 'grito', 'tornado', 'reflexo', 'flechas', 'barril', 'canhao', 'disparada', 'machado', 'transformacao', 'vendaval', 'laminagiratoria', 'cortes']
   };
   Object.keys(GOLPES_POR_ELEMENTO).forEach((el) => GOLPES_POR_ELEMENTO[el].forEach((g) => { GOLPES_ESPECIAIS[g].el = el; }));
   const elementosDe = (id) => ELEMENTO_DE[id] || [];
@@ -196,7 +214,8 @@
 
   /* Golpes que podem ser escolhidos e treinados. */
   const APRENDIVEIS = Object.keys(GOLPES_ESPECIAIS).filter((g) => !GOLPES_ESPECIAIS[g].final);
-  /* As três habilidades que cada animal conhece desde o início. */
+  const ATAQUE_RAPIDO = 'investida';
+  /* As habilidades que cada animal conhece desde o início (o Ataque rápido e as próprias). */
   const NATURAIS = {
     galo: ['fogo', 'investida', 'clones'],
     cabra: ['gelo', 'pedras', 'agua'],
@@ -208,8 +227,19 @@
     onca: ['investida', 'manto', 'drenar'],
     jacare: ['agua', 'redemoinho', 'disparada'],
     mico: ['raio', 'descarga', 'clones'],
-    guara: ['disparada', 'machado', 'reflexo']
+    guara: ['disparada', 'machado', 'reflexo'],
+    kraken: ['anzol', 'redemoinho', 'canhao'],
+    lobo: ['raio', 'couraca', 'investida'],
+    tigre: ['investida', 'disparada', 'grito'],
+    chacal: ['psiquico', 'orbes', 'telecinese'],
+    golem: ['pedras', 'tronco', 'escavar'],
+    komodo: ['fogo', 'veneno', 'investida']
   };
+  /* O Ataque rápido é de todos, sempre em primeiro lugar. */
+  Object.keys(NATURAIS).forEach((id) => { NATURAIS[id] = [ATAQUE_RAPIDO].concat(NATURAIS[id].filter((g) => g !== ATAQUE_RAPIDO)); });
+  /* O selvagem luta com o Ataque rápido e uma só habilidade: a primeira própria, salvo as indicadas. */
+  const HABILIDADE_SELVAGEM = { touro: 'descarga', onca: 'drenar', kraken: 'redemoinho' };
+  const habilidadeSelvagem = (id) => HABILIDADE_SELVAGEM[id] || NATURAIS[id][1];
   /* A transformação de cada animal e o especial que ela libera, uma vez por luta. */
   const TRANSFORMACOES = {
     galo: { nome: 'Fênix', especial: 'sopro', cor: '251,146,60' },
@@ -222,7 +252,13 @@
     onca: { nome: 'Onça da Lua Nova', especial: 'bote', cor: '129,140,248' },
     jacare: { nome: 'Jacaré Colosso', especial: 'trombadagua', cor: '45,212,191' },
     mico: { nome: 'Mico Relâmpago', especial: 'pancada', cor: '250,204,21' },
-    guara: { nome: 'Guará Rubro', especial: 'laminagiratoria', cor: '244,63,94' }
+    guara: { nome: 'Guará Rubro', especial: 'laminagiratoria', cor: '244,63,94' },
+    kraken: { nome: 'Kraken Abissal', especial: 'mare', cor: '45,212,191' },
+    lobo: { nome: 'Lobo do Trovão Eterno', especial: 'uivo', cor: '250,204,21' },
+    tigre: { nome: 'Tigre Shogun', especial: 'cortes', cor: '248,113,113' },
+    chacal: { nome: 'Chacal Eterno', especial: 'julgamento', cor: '168,85,247' },
+    golem: { nome: 'Golem Prismático', especial: 'cristais', cor: '165,180,252' },
+    komodo: { nome: 'Dragão de Magma', especial: 'erupcao', cor: '251,146,60' }
   };
   /* Combinações entre os golpes: o que o alvo precisa estar sofrendo para o golpe render mais. */
   const SUPER = { quando: 'molhado', vezes: 1.5, nome: 'Eletrocutou!' };
@@ -232,8 +268,8 @@
   const REFORCADO = { quando: 'molhado', vezes: 1.5, nome: 'Congelamento reforçado!' };
   const COMBOS = {
     gelo: REFORCADO, nevasca: REFORCADO,
-    raio: SUPER, descarga: SUPER, trovoada: SUPER, pancada: SUPER,
-    pedras: QUEBROU, salto: QUEBROU, rolamento: QUEBROU, tronco: QUEBROU, disparada: QUEBROU, machado: QUEBROU, bote: QUEBROU, laminagiratoria: QUEBROU,
+    raio: SUPER, descarga: SUPER, trovoada: SUPER, pancada: SUPER, uivo: SUPER,
+    pedras: QUEBROU, salto: QUEBROU, rolamento: QUEBROU, tronco: QUEBROU, disparada: QUEBROU, machado: QUEBROU, bote: QUEBROU, laminagiratoria: QUEBROU, cortes: QUEBROU, erupcao: QUEBROU,
     fogo: CHOQUE_TERMICO, lancachamas: CHOQUE_TERMICO, sopro: CHOQUE_TERMICO,
     psiquico: CRITICO, tempestade: CRITICO, meteoros: CRITICO, orbes: CRITICO, matilha: CRITICO
   };
@@ -261,6 +297,46 @@
   const REFLETIVEIS = ['jato', 'bola', 'orbes', 'anzol', 'bumerangue'];
   const CENTRO = { x: 480, y: 360 };
 
+  /* ---------- Ataque rápido, vagas e passivas ---------- */
+  /* Todo Feramon leva o Ataque rápido e mais uma habilidade à sua escolha; a terceira vaga só abre no nível máximo. */
+  const vagas = (nivel) => (nivel >= F.MAX_NIVEL ? 3 : 2);
+  /* Passivas: agem sozinhas durante a luta. Cada tipo tem o seu efeito e o seu resumo. */
+  const PASSIVAS = {
+    veloz: { vezes: 1.08, resumo: 'Move-se 8% mais rápido.' },
+    furia: { abaixo: 0.35, vezes: 1.2, resumo: 'Com menos de 35% da vida, causa 20% a mais de dano.' },
+    vampirismo: { cura: 0.09, resumo: 'Os golpes comuns devolvem 9% do dano em vida.' },
+    couraca: { vezes: 0.94, resumo: 'Recebe 6% menos dano.' },
+    energia: { vezes: 1.15, resumo: 'Recupera a energia 15% mais rápido.' },
+    esquiva: { chance: 0.12, resumo: 'Evita 12% dos golpes comuns.' },
+    regenera: { porSegundo: 0.004, resumo: 'Recupera 0,4% da vida por segundo.' },
+    vigor: { energia: 35, resumo: 'Começa a luta com mais energia.' },
+    forca: { vezes: 1.08, resumo: 'Causa 8% a mais de dano.' },
+    resistente: { vezes: 0.85, resumo: 'Recebe 15% menos dano dos golpes especiais.' },
+    espinhos: { devolve: 0.12, resumo: 'Devolve 12% do dano dos golpes comuns recebidos.' },
+    robusto: { vezes: 1.1, resumo: 'Tem 10% a mais de vida.' }
+  };
+  const PASSIVA_DE = {
+    galo: { tipo: 'forca', nome: 'Sangue quente' },
+    cabra: { tipo: 'resistente', nome: 'Casco firme' },
+    falcao: { tipo: 'couraca', nome: 'Penas firmes' },
+    touro: { tipo: 'veloz', nome: 'Couro grosso' },
+    cao: { tipo: 'espinhos', nome: 'Dentes afiados' },
+    harpia: { tipo: 'veloz', nome: 'Vento a favor' },
+    boitata: { tipo: 'furia', nome: 'Fúria ardente' },
+    onca: { tipo: 'vampirismo', nome: 'Caçada noturna' },
+    jacare: { tipo: 'couraca', nome: 'Couro de jacaré' },
+    mico: { tipo: 'energia', nome: 'Faísca viva' },
+    guara: { tipo: 'esquiva', nome: 'Faro apurado' },
+    kraken: { tipo: 'regenera', nome: 'Regeneração abissal' },
+    lobo: { tipo: 'vigor', nome: 'Fôlego da tempestade' },
+    tigre: { tipo: 'forca', nome: 'Disciplina do guerreiro' },
+    chacal: { tipo: 'resistente', nome: 'Bênção das areias' },
+    golem: { tipo: 'espinhos', nome: 'Cristais afiados' },
+    komodo: { tipo: 'robusto', nome: 'Couraça de lava' }
+  };
+  /* Quando o jogador liga a batalha automática, o jogo comanda o seu animal assim. */
+  const IA_AUTOMATICA = { esquiva: 0.45, confronto: 0.4, demora: 0.45, varia: 1, transforma: true };
+
   const tem = (objeto, chave) => Object.prototype.hasOwnProperty.call(objeto, chave);
   const limitar = (v, min, max) => Math.max(min, Math.min(max, v));
   const dentro = (p) => ({ x: limitar(p.x, LIMITES.x0, LIMITES.x1), y: limitar(p.y, LIMITES.y0, LIMITES.y1) });
@@ -268,10 +344,12 @@
   const distancia = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const forma = (tipo) => GOLPES_ESPECIAIS[tipo].forma;
 
-  /* Três golpes diferentes entre os permitidos; completa, na ordem deles, o que faltar. */
-  function validarGolpes(lista, permitidos = APRENDIVEIS) {
-    const bons = (Array.isArray(lista) ? lista : []).filter((g, i, l) => permitidos.includes(g) && l.indexOf(g) === i);
-    return bons.concat(permitidos.filter((g) => !bons.includes(g))).slice(0, 3);
+  /* O Ataque rápido e, nas vagas do nível, golpes diferentes entre os permitidos; completa, na ordem
+     deles, o que faltar. */
+  function validarGolpes(lista, permitidos = APRENDIVEIS, nivel = F.MAX_NIVEL) {
+    const outros = permitidos.filter((g) => g !== ATAQUE_RAPIDO);
+    const bons = (Array.isArray(lista) ? lista : []).filter((g, i, l) => g !== ATAQUE_RAPIDO && outros.includes(g) && l.indexOf(g) === i);
+    return [ATAQUE_RAPIDO].concat(bons, outros.filter((g) => !bons.includes(g))).slice(0, vagas(nivel));
   }
 
   /* Atributos de um animal do jogador no nível informado. */
@@ -283,10 +361,12 @@
   /* "vantagem": multiplicadores de vida e de força; "ia": comportamento, nulo quando alguém comanda. */
   function lutador(id, nivel, k, golpes, x, y, vantagem, ia) {
     const m = LUTADORES[id] || FICHAS_DE_FUSAO[id] || BONECO, v = vantagem || { vida: 1, golpe: 1, especial: 1 };
-    const vida = Math.round(m.vida * k * v.vida);
+    const passiva = tem(PASSIVA_DE, id) ? PASSIVA_DE[id].tipo : '';
+    const vida = Math.round(m.vida * k * v.vida * (passiva === 'robusto' ? PASSIVAS.robusto.vezes : 1));
     return {
-      id, nivel, ia: ia || null, golpes, x, y, vida, total: vida, golpe: m.golpe * k * v.golpe, forca: m.golpe * k * v.especial,
-      ritmo: m.ritmo, vel: m.vel, voa: !!m.voa, energiaK: 1, furiaK: 1, energia: ENERGIA.inicial, estado: 'livre', t: 0, dura: 0, espera: 0.4, recarga: 0, protegido: 0, molhado: 0,
+      id, nivel, ia: ia || null, golpes, x, y, vida, total: vida, golpe: m.golpe * k * v.golpe, forca: m.golpe * k * v.especial, passiva,
+      ritmo: m.ritmo, vel: m.vel * (passiva === 'veloz' ? PASSIVAS.veloz.vezes : 1), voa: !!m.voa, energiaK: passiva === 'energia' ? PASSIVAS.energia.vezes : 1, furiaK: 1,
+      energia: ENERGIA.inicial + (passiva === 'vigor' ? PASSIVAS.vigor.energia : 0), estado: 'livre', t: 0, dura: 0, espera: 0.4, recarga: 0, protegido: 0, molhado: 0,
       furia: 0, transformado: false, transformadoEm: 0, usouEspecial: false, adiar: 0,
       andando: false, plano: { tipo: 'aproximar', t: 2.5 }, foco: null, especial: '', alvo: null, mira: null, travada: false, desvio: null, empurrao: null, feridas: [],
       preso: '', manobra: null, clones: [], reacao: null, pensando: null, paciencia: 0, proximo: '', arrasto: null, visto: null,
@@ -304,8 +384,8 @@
     f.golpe *= 1 + bonus.golpe;
     f.forca *= 1 + bonus.especial;
     f.vel *= 1 + bonus.vel;
-    f.energiaK = 1 + bonus.energia;
-    f.furiaK = 1 + bonus.furia;
+    f.energiaK *= 1 + bonus.energia;
+    f.furiaK *= 1 + bonus.furia;
     return f;
   }
   /* O animal comandado pelo jogador, à esquerda. */
@@ -318,9 +398,9 @@
      avanço. treino: "boneco" ou "animal" no combate livre, em que todos os golpes valem e ninguém é derrotado. */
   function criar(meu, nivel, selvagem, media = 1, sorteio = Math.random, golpes = NATURAIS[meu], treino = '', bonus) {
     const todos = tem(FUSOES, meu) ? FUSOES[meu].golpes : APRENDIVEIS;
-    const jogador = proprioLado(meu, nivel, treino ? todos.slice() : validarGolpes(golpes), bonus);
+    const jogador = proprioLado(meu, nivel, treino ? todos.slice() : validarGolpes(golpes, APRENDIVEIS, nivel), bonus);
     const rival = treino === 'boneco' ? lutador('boneco', 1, F.fator(jogador.nivel), [], 690, 360)
-      : lutador(selvagem, 1, 1 + 0.05 * (media - 1), NATURAIS[selvagem].slice(), 710, 340, SELVAGEM, IA_SELVAGEM);
+      : lutador(selvagem, 1, 1 + 0.05 * (media - 1), [ATAQUE_RAPIDO, habilidadeSelvagem(selvagem)], 710, 340, SELVAGEM, IA_SELVAGEM);
     if (treino === 'boneco') rival.casa = { x: rival.x, y: rival.y };
     if (treino) Object.assign(jogador, { energia: 100, furia: 100 });
     return montar([jogador, rival], sorteio, { treino });
@@ -329,14 +409,14 @@
   /* Arena: contra um dos bots (ver js/arena-regras.js). */
   function criarContraBot(meu, nivel, golpes, bot, sorteio = Math.random, bonus) {
     const n = F.nivelDoItem({ n: bot.nivel });
-    return montar([proprioLado(meu, nivel, validarGolpes(golpes), bonus), lutador(bot.id, n, F.fator(n), bot.golpes.slice(), 710, 340, bot.vantagem, bot.ia)], sorteio);
+    return montar([proprioLado(meu, nivel, validarGolpes(golpes, APRENDIVEIS, nivel), bonus), lutador(bot.id, n, F.fator(n), bot.golpes.slice(), 710, 340, bot.vantagem, bot.ia)], sorteio);
   }
 
   /* Arena: dois jogadores. Cada lado informa o animal, o nível, os golpes e os itens. */
   function criarAmistoso(a, b, sorteio = Math.random) {
     const lado = (e, x, y) => {
       const n = F.nivelDoItem({ n: e.nivel });
-      const f = comItens(lutador(e.id, n, F.fator(n), validarGolpes(e.golpes), x, y), I.bonus(e.itens));
+      const f = comItens(lutador(e.id, n, F.fator(n), validarGolpes(e.golpes, APRENDIVEIS, n), x, y), I.bonus(e.itens));
       /* Somente o desenho: a aparência escolhida por quem trouxe o animal. */
       if (Number.isInteger(e.ap) && e.ap >= 0 && e.ap <= 3) f.ap = e.ap;
       return f;
@@ -420,7 +500,12 @@
      (sem "el") leva o elemento de quem ataca. O dano recebido enche a fúria. */
   function ferir(d, i, dano, especial, el) {
     const f = d.lutadores[i], quem = d.lutadores[1 - i], k = vantagem(el || elementosDe(quem.id)[0], f.id);
-    const valor = dano * k * (quem.transformado ? TRANSFORMADO : 1) * (quem.grito > 0 ? GRITO.dano : 1);
+    let valor = dano * k * (quem.transformado ? TRANSFORMADO : 1) * (quem.grito > 0 ? GRITO.dano : 1);
+    /* Passivas de quem ataca e de quem recebe. */
+    if (quem.passiva === 'forca') valor *= PASSIVAS.forca.vezes;
+    if (quem.passiva === 'furia' && quem.vida < quem.total * PASSIVAS.furia.abaixo) valor *= PASSIVAS.furia.vezes;
+    if (f.passiva === 'couraca') valor *= PASSIVAS.couraca.vezes;
+    if (f.passiva === 'resistente' && especial) valor *= PASSIVAS.resistente.vezes;
     f.vida = Math.max(0, f.vida - valor);
     if (!f.transformado && !f.casa) f.furia = Math.min(100, f.furia + valor / f.total * FURIA.dano * f.furiaK);
     d.eventos.push({ tipo: 'dano', em: i, valor: Math.round(valor), especial, af: sentido(k) });
@@ -1073,6 +1158,7 @@
         energizar(f, ENERGIA.porSegundo * f.energiaK * PASSO);
         if (!f.transformado && !f.casa) f.furia = Math.min(100, f.furia + FURIA.porSegundo * f.furiaK * PASSO);
       }
+      if (f.passiva === 'regenera' && f.vida > 0) f.vida = Math.min(f.total, f.vida + f.total * PASSIVAS.regenera.porSegundo * PASSO);
       if (f.ia) pensar(d, i);
       if (f.estado === 'livre') {
         /* O boneco apenas volta ao seu lugar. */
@@ -1087,10 +1173,19 @@
           if (aoAlcance(f, alvo, 1.25)) {
             if (alvo !== outro) desfazerClone(d, 1 - i, alvo);
             else if (outro.protegido <= 0 && outro.manto <= 0) {
-              ferir(d, 1 - i, f.golpe * (0.85 + d.sorteio() * 0.3), false);
-              energizar(f, ENERGIA.golpeDado);
-              energizar(outro, ENERGIA.golpeRecebido);
-              if (outro.couraca > 0) revidar(d, 1 - i, COURACA.golpe);
+              if (outro.passiva === 'esquiva' && d.sorteio() < PASSIVAS.esquiva.chance) d.eventos.push({ tipo: 'esquivou', em: 1 - i });
+              else {
+                const valor = ferir(d, 1 - i, f.golpe * (0.85 + d.sorteio() * 0.3), false);
+                energizar(f, ENERGIA.golpeDado);
+                energizar(outro, ENERGIA.golpeRecebido);
+                if (f.passiva === 'vampirismo') f.vida = Math.min(f.total, f.vida + valor * PASSIVAS.vampirismo.cura);
+                if (outro.passiva === 'espinhos') {
+                  const volta = valor * PASSIVAS.espinhos.devolve;
+                  f.vida = Math.max(0, f.vida - volta);
+                  d.eventos.push({ tipo: 'dano', em: i, valor: Math.round(volta), especial: true, af: 0 });
+                }
+                if (outro.couraca > 0) revidar(d, 1 - i, COURACA.golpe);
+              }
             }
           }
         }
@@ -1187,7 +1282,7 @@
     const golpe = (g) => tem(GOLPES_ESPECIAIS, g), lado = (v) => v === 0 || v === 1;
     try {
       return Array.isArray(d.lutadores) && d.lutadores.length === 2 && d.lutadores.every((f) => tem(LUTADORES, f.id) &&
-        Number.isInteger(f.nivel) && f.nivel >= 1 && f.nivel <= F.MAX_NIVEL && f.golpes.length === 3 && f.golpes.every(golpe) &&
+        Number.isInteger(f.nivel) && f.nivel >= 1 && f.nivel <= F.MAX_NIVEL && f.golpes.length >= 1 && f.golpes.length <= 3 && f.golpes.every(golpe) &&
         (f.especial === '' || golpe(f.especial)) && [f.x, f.y, f.vida, f.total, f.energia, f.furia, f.energiaK, f.furiaK, ...EFEITOS.map((k) => f[k])].every(Number.isFinite) && Array.isArray(f.clones) && Array.isArray(f.feridas)) &&
         d.ataques.every((a) => golpe(a.tipo) && lado(a.de)) &&
         d.eventos.every((e) => (e.golpe === undefined || golpe(e.golpe)) && (e.de === undefined || lado(e.de)) && (e.em === undefined || lado(e.em)));
@@ -1197,7 +1292,7 @@
   }
 
   const Duelo = {
-    PASSO, DURACAO, CAMPO, LIMITES, LUTADORES, SELVAGEM, IA_SELVAGEM, GOLPES_ESPECIAIS, APRENDIVEIS, NATURAIS, TRANSFORMACOES, TRANSFORMADO, COMBOS, GOLPE, DESVIO, ENERGIA, FURIA,
+    PASSO, DURACAO, CAMPO, LIMITES, LUTADORES, SELVAGEM, IA_SELVAGEM, IA_AUTOMATICA, ATAQUE_RAPIDO, vagas, PASSIVAS, PASSIVA_DE, GOLPES_ESPECIAIS, APRENDIVEIS, NATURAIS, TRANSFORMACOES, TRANSFORMADO, COMBOS, GOLPE, DESVIO, ENERGIA, FURIA,
     CLONES, ESTADOS, CHAMAS, CHOQUE, GRITO, COURACA, MANTO, REFLETIVEIS, ELEMENTOS, AFINIDADE, ELEMENTO_DE, elementosDe, vantagem, FUSOES, FICHAS_DE_FUSAO, podeFundir,
     validarGolpes, atributos, criar, criarContraBot, criarAmistoso, avancar, especial, impedimento, combina, desviar, alcance, encontro, empacotar, desempacotar, conferir
   };

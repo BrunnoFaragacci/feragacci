@@ -37,7 +37,9 @@
     feixe: ['254,215,170', '#fb923c', 'fogo'], canhao: ['207,250,254', '#7dd3fc', 'explosao'], couraca: ['254,240,138', '#fde047', 'raio'],
     manto: ['221,214,254', '#c4b5fd', 'clone'], disparada: ['254,240,138', '#fde047', 'terra'], machado: ['226,232,240', '#e2e8f0', 'desvio'],
     porquinho: ['251,207,232', '#f9a8d4', 'porco'], vendaval: ['167,243,208', '#a7f3d0', 'vento'], mardechamas: ['253,186,116', '#fb923c', 'fogo'],
-    bote: ['199,210,254', '#a5b4fc', 'desvio'], trombadagua: ['125,211,252', '#7dd3fc', 'jato'], pancada: ['254,240,138', '#fde047', 'raio'], laminagiratoria: ['254,205,211', '#fda4af', 'desvio']
+    bote: ['199,210,254', '#a5b4fc', 'desvio'], trombadagua: ['125,211,252', '#7dd3fc', 'jato'], pancada: ['254,240,138', '#fde047', 'raio'], laminagiratoria: ['254,205,211', '#fda4af', 'desvio'],
+    mare: ['125,211,252', '#5eead4', 'jato'], uivo: ['254,240,138', '#fde047', 'raio'], cortes: ['254,202,202', '#fca5a5', 'desvio'], julgamento: ['233,213,255', '#d8b4fe', 'mente'],
+    cristais: ['199,210,254', '#a5b4fc', 'vento'], erupcao: ['253,186,116', '#fb923c', 'terra']
   };
   /* Sinais exibidos no placar enquanto os efeitos temporários durarem. */
   const EFEITOS_NO_PLACAR = { reflexo: '🪞 reflexo', grito: '📣 enfurecido', couraca: '🛡️ couraça', manto: '🫥 invisível', porquinho: '🐷 porquinho', lento: '🧪 lento' };
@@ -49,7 +51,7 @@
     '<circle cx="40" cy="-60" r="29" fill="#fbcfe8"/><ellipse cx="58" cy="-52" rx="15" ry="12" fill="#f472b6"/></g>' +
     '<g fill="#500724"><circle cx="34" cy="-70" r="4"/><circle cx="52" cy="-72" r="4"/><circle cx="53" cy="-52" r="2.6"/><circle cx="64" cy="-52" r="2.6"/></g></g>';
   /* Nomes femininos, para dizer "dupla" ou "duplo" quando as cópias repetem o golpe. */
-  const FEMININOS = ['fogo', 'gelo', 'pedras', 'descarga', 'escavar', 'orbes', 'esfera', 'telecinese', 'tempestade', 'nevasca', 'trovoada', 'meteoros', 'matilha', 'flechas', 'veneno', 'disparada', 'porquinho', 'trombadagua', 'pancada', 'laminagiratoria'];
+  const FEMININOS = ['fogo', 'gelo', 'pedras', 'descarga', 'escavar', 'orbes', 'esfera', 'telecinese', 'tempestade', 'nevasca', 'trovoada', 'meteoros', 'matilha', 'flechas', 'veneno', 'disparada', 'porquinho', 'trombadagua', 'pancada', 'laminagiratoria', 'mare', 'cristais', 'erupcao'];
   /* Golpes que arremessam o alvo. */
   const ARREMESSAM = ['pedras', 'salto', 'escavar', 'tempestade'];
   const forma = (tipo) => G[tipo].forma;
@@ -59,6 +61,8 @@
   const suave = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 - 2 * t); };
 
   let duelo = null;
+  /* Batalha automática: o jogo comanda o animal do jogador, como comanda o rival. Vale para as próximas lutas. */
+  let automatico = false;
   const num = (n) => BL.vila.formatar(Math.floor(n));
 
   /* ---------- Cenário ---------- */
@@ -84,7 +88,10 @@
   const nivelDe = (id) => (D.FUSOES[id] ? F.MAX_NIVEL : F.nivelDoItem(BL.estado.fazenda.bichos[id]));
   const nomeDe = (id) => (D.FUSOES[id] || F.PERSONAGENS[id]).nome;
   const sabidosDe = (id) => T.conhecidos(BL.estado.fazenda.bichos[id], id);
-  const golpesDe = (id) => D.validarGolpes(BL.estado.fazenda.bichos[id].g, sabidosDe(id));
+  const golpesDe = (id) => D.validarGolpes(BL.estado.fazenda.bichos[id].g, sabidosDe(id), nivelDe(id));
+  const vagasDe = (id) => D.vagas(nivelDe(id));
+  /* A batalha automática não existe entre amigos: lá, cada pessoa comanda o seu animal. */
+  const podeAutomatico = () => duelo.modo !== 'amigo';
 
   function adversario() {
     const { modo, selvagem, bot, sala, anfitriao, amigo } = duelo;
@@ -99,7 +106,7 @@
 
   function botaoDeLutar() {
     const { modo, golpes, amigo, pronto, selvagem } = duelo;
-    let rotulo = 'Lutar', bloqueado = golpes.length < 3, nota = '';
+    let rotulo = 'Lutar', bloqueado = golpes.length < vagasDe(duelo.animal), nota = '';
     if (modo === 'captura') {
       const custo = B.custoDaCaptura(BL.estado, selvagem), falta = custo - Math.floor(BL.estado.vila.folhas);
       rotulo = 'Lutar · ' + num(custo) + ' 🍃';
@@ -113,11 +120,16 @@
     return '<button type="button" class="botao du-lutar" data-duelo="lutar"' + (bloqueado ? ' disabled' : '') + '>' + rotulo + '</button>' + (nota ? '<p class="sub">' + nota + '</p>' : '');
   }
 
+  function botaoAutomatico() {
+    return '<div class="cartao du-forma"><button type="button" class="botao pequeno contorno du-auto" data-duelo="automatico" aria-pressed="' + automatico + '">🤖 Batalha automática: ' + (automatico ? 'ligada' : 'desligada') + '</button>' +
+      '<p class="sub">Ligada, o jogo usa as habilidades, a transformação e o desvio no lugar do jogador. As recompensas são as mesmas. Também pode ser ligada ou desligada durante a luta.</p></div>';
+  }
+
   const botaoDeVer = (id, rotulo) => '<button type="button" class="botao pequeno contorno du-ver" data-duelo="ver" data-id="' + id + '">▶ ' + rotulo + '</button>';
 
   function escolha() {
-    const { animal, golpes } = duelo, cheio = golpes.length >= 3, sabidos = sabidosDe(animal), faltam = D.APRENDIVEIS.length - sabidos.length;
-    const muda = D.TRANSFORMACOES[animal], final = G[muda.especial];
+    const { animal, golpes } = duelo, vagas = vagasDe(animal), cheio = golpes.length >= vagas, sabidos = sabidosDe(animal), faltam = D.APRENDIVEIS.length - sabidos.length;
+    const muda = D.TRANSFORMACOES[animal], final = G[muda.especial], passiva = D.PASSIVA_DE[animal];
     return '<div class="du-escolha">' + adversario() +
       '<h3>1. Escolha o seu animal</h3><div class="du-opcoes">' +
       meus().map((id) => {
@@ -125,15 +137,18 @@
         return '<button type="button" class="cartela" data-duelo="animal" data-id="' + id + '" aria-pressed="' + (id === animal) + '">' + S.meu(id, n) + '<b>' + F.PERSONAGENS[id].nome + '</b>' + BL.elementosDe(id) + '<small>nível ' + n +
           '<br>❤️ ' + Math.round(a.vida * (1 + b.vida)) + ' · ⚔️ ' + Math.round(a.golpe * (1 + b.golpe)) + '</small>' + BL.itens.marcas(id) + '</button>';
       }).join('') + '</div>' +
-      '<h3>2. Escolha três habilidades (' + golpes.length + ' de 3)</h3><div class="du-golpes">' +
+      '<h3>2. Habilidades (' + golpes.length + ' de ' + vagas + ')</h3>' +
+      '<p class="sub">O Ataque rápido está sempre equipado. Escolha ' + (vagas > 2 ? 'mais duas habilidades' : 'mais uma habilidade') + (vagas > 2 ? '.' : '; a segunda só abre no nível máximo (' + F.MAX_NIVEL + ').') + '</p><div class="du-golpes">' +
       sabidos.map((id) => {
-        const g = G[id], n = golpes.indexOf(id);
-        return '<div class="du-item"><button type="button" class="du-carta" data-duelo="golpe" data-id="' + id + '" data-golpe="' + id + '" aria-pressed="' + (n >= 0) + '"' + (n < 0 && cheio ? ' disabled' : '') + '>' +
+        const g = G[id], n = golpes.indexOf(id), fixo = id === D.ATAQUE_RAPIDO;
+        return '<div class="du-item"><button type="button" class="du-carta' + (fixo ? ' fixa' : '') + '" data-duelo="golpe" data-id="' + id + '" data-golpe="' + id + '" aria-pressed="' + (n >= 0) + '"' + (fixo || (n < 0 && cheio && vagas > 2) ? ' disabled' : '') + '>' +
           (n >= 0 ? '<i>' + (n + 1) + '</i>' : '') + '<span>' + g.icone + '</span><b>' + g.nome + '</b>' + BL.elemento(g.el) + '<small>' + g.resumo + '</small><u>⚡ ' + g.custo + '</u></button>' +
           botaoDeVer(id, 'Ver golpe') + '</div>';
       }).join('') + '</div>' +
-      (cheio && sabidos.length > 3 ? '<p class="sub">Para trocar uma habilidade, toque primeiro em uma das escolhidas.</p>' : '') +
+      (cheio && vagas > 2 && sabidos.length > vagas ? '<p class="sub">Para trocar uma habilidade, toque primeiro em uma das escolhidas.</p>' : '') +
       (faltam ? '<p class="sub">Na ficha do animal, em Animais, é possível ensinar outras ' + faltam + ' habilidades.</p>' : '') +
+      '<div class="cartao du-forma"><p><b>🧬 Passiva: ' + passiva.nome + '</b></p><p class="sub">' + D.PASSIVAS[passiva.tipo].resumo + ' Está sempre ativa.</p></div>' +
+      (podeAutomatico() ? botaoAutomatico() : '') +
       '<div class="cartao du-forma"><p><b>✨ Transformação: ' + muda.nome + '</b></p><p class="sub">Com a barra de fúria cheia, o animal se transforma, causa 25% a mais de dano e libera ' +
       final.icone + ' <b>' + final.nome + '</b>, uma vez por luta.</p><div class="du-demo-acoes">' + botaoDeVer('transformacao', 'Ver transformação') + botaoDeVer(muda.especial, 'Ver especial') + '</div></div>' +
       '<p class="du-combos"><b>Combinações:</b> 👥 e depois um ataque · 💧 ou 🌊 e depois ❄️, ⚡ ou 🔆 · ❄️ e depois 🪨, 🔥, ♨️, 🦘, 🛞, 🪵, 🐎 ou 🪓 · 🌪️, 🔮, ✋, 🌬️ ou 🪝 e depois 🌀, ☄️ ou 🟣</p>' +
@@ -159,20 +174,28 @@
 
   /* Assiste a um golpe sem escolhê-lo; havendo vaga, a demonstração permite colocá-lo. */
   function verGolpe(id) {
-    const { golpes } = duelo, cabe = D.APRENDIVEIS.includes(id) && !golpes.includes(id) && golpes.length < 3;
+    const { golpes } = duelo, cabe = D.APRENDIVEIS.includes(id) && id !== D.ATAQUE_RAPIDO && !golpes.includes(id);
     demonstrar(duelo.animal, id, cabe ? 'Colocar no Feramon' : '', (colocar) => {
       if (colocar) {
-        golpes.push(id);
+        colocarGolpe(id);
         desistirDePronto();
       }
       mostrarEscolha();
     });
   }
 
+  /* Com uma só vaga livre para escolher, a nova habilidade toma o lugar da anterior. */
+  function colocarGolpe(id) {
+    const { golpes } = duelo, vagas = vagasDe(duelo.animal);
+    if (golpes.length >= vagas && vagas <= 2) golpes.splice(1, 1);
+    if (golpes.length < vagas) golpes.push(id);
+  }
+
   function marcarGolpe(id) {
     const { golpes } = duelo, n = golpes.indexOf(id);
+    if (id === D.ATAQUE_RAPIDO) return;
     if (n >= 0) golpes.splice(n, 1);
-    else if (golpes.length < 3) golpes.push(id);
+    else colocarGolpe(id);
     desistirDePronto();
     BL.som('toque');
     mostrarEscolha();
@@ -250,7 +273,8 @@
     if (!d.treino) {
       return '<div class="du-comandos">' + d.lutadores[duelo.eu].golpes.map(botaoDeGolpe).join('') + botaoDaForma(false) + ESQUIVA + '</div>' +
         '<p class="bt-dica">Os animais lutam sozinhos. Use as habilidades quando houver energia, transforme-se quando a fúria (barra vermelha) encher e desvie quando surgir o aviso vermelho. O rival traz ' +
-        d.lutadores[1 - duelo.eu].golpes.map((g) => G[g].icone).join(' ') + '.</p>';
+        d.lutadores[1 - duelo.eu].golpes.map((g) => G[g].icone).join(' ') + '.</p>' +
+        (podeAutomatico() && !d.amistoso ? '<button type="button" class="botao pequeno contorno du-auto" data-duelo="automatico" aria-pressed="' + automatico + '">🤖 Automático: ' + (automatico ? 'ligado' : 'desligado') + '</button>' : '');
     }
     const rival = (id, nome) => '<button type="button" class="botao pequeno ' + (d.treino === id ? 'azul' : 'contorno') + '" data-duelo="rival" data-id="' + id + '" aria-pressed="' + (d.treino === id) + '">' + nome + '</button>';
     return '<div class="du-livre"><div class="du-rivais"><span>Adversário:</span>' + rival('boneco', '🎯 Boneco') + rival('animal', '🐾 Animal que reage') + '</div>' + ESQUIVA + '</div>' +
@@ -337,7 +361,7 @@
   }
 
   function lutar() {
-    if (!duelo || duelo.d || duelo.golpes.length !== 3 || !F.temBicho(BL.estado, duelo.animal)) return;
+    if (!duelo || duelo.d || duelo.golpes.length !== vagasDe(duelo.animal) || !F.temBicho(BL.estado, duelo.animal)) return;
     const id = duelo.animal, golpes = duelo.golpes.slice();
     if (duelo.modo === 'captura') {
       /* O animal pode ter sido enfrentado em outro aparelho enquanto a escolha estava aberta. */
@@ -357,7 +381,29 @@
       : D.criar(id, nivelDe(id), duelo.selvagem, media, Math.random, golpes, '', bonus));
   }
 
+  /* Liga ou desliga o comando do jogo sobre o animal do jogador (nunca entre amigos nem no combate livre). */
+  function aplicarAutomatico(d) {
+    const f = d.lutadores[duelo.eu];
+    if (d.treino || d.amistoso || duelo.modo === 'amigo' || duelo.modo === 'demo') return;
+    f.ia = automatico ? D.IA_AUTOMATICA : null;
+    f.pensando = null;
+    f.proximo = '';
+  }
+
+  function alternarAutomatico() {
+    automatico = !automatico;
+    BL.som('toque');
+    if (!duelo.d) { mostrarEscolha(); return; }
+    aplicarAutomatico(duelo.d);
+    const botao = duelo.tela.querySelector('[data-duelo="automatico"]');
+    if (botao) {
+      botao.setAttribute('aria-pressed', String(automatico));
+      botao.textContent = '🤖 Automático: ' + (automatico ? 'ligado' : 'desligado');
+    }
+  }
+
   function comecar(d) {
+    aplicarAutomatico(d);
     montar(d);
     duelo.tela.scrollTop = 0;
     gritar('Preparado?', CONTAGEM - 0.5);
@@ -548,6 +594,10 @@
         if (e.copia || e.mudo || e.golpe === 'fogo' || duelo.acertos[e.de]) return;
         if (doRival) { duelo.ameaca = false; gritar('Ótimo!', 0.8); }
         else gritar('Errou!', 0.8, 'perigo');
+      } else if (e.tipo === 'esquivou') {
+        const o = corpo(f);
+        efeitos.numero(o.x, o.y - 52, 'Esquivou!', false, null, '#93c5fd');
+        efeitos.vapor(o.x, o.y, 3, 20);
       } else if (e.tipo === 'desvio') {
         if (!f.desvio) return;
         const { de, para } = f.desvio, u = direcao(de, para);
@@ -1338,6 +1388,7 @@
     if (!el || el.disabled || !duelo) return;
     const acao = el.dataset.duelo;
     if (acao === 'sair') terminar();
+    else if (acao === 'automatico') alternarAutomatico();
     else if (acao === 'colocar') fecharDemonstracao(true);
     else if (acao === 'rival') { duelo.treino = el.dataset.id; recomecar(); }
     else if (!duelo.d) {

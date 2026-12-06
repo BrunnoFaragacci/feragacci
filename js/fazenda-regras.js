@@ -69,7 +69,13 @@
     onca: { nome: 'Onça Noturna', fem: true, base: 280 },
     jacare: { nome: 'Jacaré-açu', base: 280 },
     mico: { nome: 'Mico-leão', base: 280 },
-    guara: { nome: 'Lobo-guará', base: 280 }
+    guara: { nome: 'Lobo-guará', base: 280 },
+    kraken: { nome: 'Kraken', base: 280 },
+    lobo: { nome: 'Lobo do Trovão', base: 280 },
+    tigre: { nome: 'Tigre Samurai', base: 280 },
+    chacal: { nome: 'Chacal', base: 280 },
+    golem: { nome: 'Golem de Cristal', base: 280 },
+    komodo: { nome: 'Dragão-de-komodo', base: 280 }
   };
   const nivelDoItem = (x) => Math.max(1, Math.min(MAX_NIVEL, Math.floor(Number(x && x.n)) || 1));
   /* Cada nível acrescenta 10% de resistência e de força. */

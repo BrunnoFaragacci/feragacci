@@ -51,6 +51,13 @@ VIDEOS = {
     'jacare': {'arquivo': 'jacare.mp4', 'andar': (0.0, 4.0), 'golpe': (4.35, 5.45), 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
     'mico': {'arquivo': 'mico.mp4', 'andar': (2.7, 3.95), 'golpe': [(4.2, 4.75), (5.4, 5.65)], 'parado': 3.73, 'chave': 'rosa', 'aparar': False, **FLUIDO},
     'guara': {'arquivo': 'lobo-guara.mp4', 'andar': (0.0, 4.0), 'golpe': [(4.55, 5.12), (5.33, 5.8)], 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
+    # Google Flow, seis Feramons de origens variadas. O Kraken ataca com o corpo; os humanoides com arma medem-se pela altura.
+    'kraken': {'arquivo': 'kraken.mp4', 'andar': (0.0, 4.0), 'golpe': (4.2, 5.6), 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
+    'lobo': {'arquivo': 'lobo-tempestade.mp4', 'andar': (0.0, 4.0), 'golpe': (4.2, 5.5), 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
+    'tigre': {'arquivo': 'tigre.mp4', 'andar': (0.0, 4.0), 'golpe': (4.25, 6.0), 'parado': 0.0, 'chave': 'rosa', 'aparar': False, 'por_altura': True, **FLUIDO},
+    'chacal': {'arquivo': 'chacal.mp4', 'andar': (0.0, 4.0), 'golpe': (4.5, 5.9), 'parado': 0.0, 'chave': 'rosa', 'aparar': False, 'por_altura': True, **FLUIDO},
+    'golem': {'arquivo': 'golem.mp4', 'andar': (0.0, 4.0), 'golpe': (4.6, 6.0), 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
+    'komodo': {'arquivo': 'komodo.mp4', 'andar': (0.0, 4.0), 'golpe': (4.5, 5.9), 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
     # Fazenda: o segundo trecho é a ação (ciscar, pastar, plantar), mostrada por inteiro.
     'galinha': {'arquivo': 'galinha.mp4', 'andar': (0.4, 6.5), 'golpe': (7.4, 9.0), **FAZENDA},
     'vaca': {'arquivo': 'vaca.mp4', 'andar': (0.4, 6.4), 'golpe': (7.0, 9.9), **FAZENDA},
