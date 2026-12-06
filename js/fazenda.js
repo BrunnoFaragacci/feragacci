@@ -221,12 +221,12 @@
     const f = faz(), n = F.nivel(BL.estado), de = F.xpDoNivel(n), ate = F.xpDoNivel(n + 1);
     const mestre = BL.mestre.ativo();
     /* Canto superior esquerdo: o nível num escudo e a experiência. À direita: as três barras de recursos. */
-    return '<div class="hud-nivel"><span class="escudo" title="Nível da fazenda"><b>' + n + '</b></span><div class="hud-xp"><small>Nível da fazenda</small>' +
+    return '<div class="hud-nivel"><span class="escudo" title="Nível da fazenda"><b>' + n + '</b><i aria-hidden="true">★</i></span><div class="hud-xp"><small>Nível da fazenda</small>' +
       '<div class="barra amarela" title="Experiência da fazenda"><div class="barra-cheia" style="width:' + (100 * (f.xp - de) / (ate - de)) + '%"></div><em>' + (f.xp - de) + ' / ' + (ate - de) + '</em></div></div></div>' +
       '<div class="hud-recursos">' +
-      '<span class="recurso" title="Folhas">' + S.icone('item-folha') + '<b>' + (mestre ? '∞' : num(folhas())) + '</b></span>' +
-      '<span class="recurso" title="Porções de adubo">' + S.icone('item-adubo') + '<b>' + Number(f.adubo) + '</b></span>' +
-      '<a class="recurso" href="#/loja" title="Moedas">' + BL.icone('moeda') + '<b>' + (mestre ? '∞' : Number(BL.estado.moedas)) + '</b><i class="mais" aria-hidden="true">+</i></a></div>';
+      '<span class="recurso" title="Folhas">' + S.icone('item-folha') + '<span class="rec-corpo"><small>Folhas</small><b>' + (mestre ? '∞' : num(folhas())) + '</b></span></span>' +
+      '<span class="recurso" title="Porções de adubo">' + S.icone('item-adubo') + '<span class="rec-corpo"><small>Adubo</small><b>' + Number(f.adubo) + '</b></span></span>' +
+      '<a class="recurso" href="#/loja" title="Moedas">' + BL.icone('moeda') + '<span class="rec-corpo"><small>Moedas</small><b>' + (mestre ? '∞' : num(Number(BL.estado.moedas))) + '</b></span><i class="mais" aria-hidden="true">+</i></a></div>';
   }
 
   /* Abaixo do campo: somente o que vale para o terreno inteiro. */
@@ -240,12 +240,12 @@
     const redondo = (atributo, icone, rotulo, quantos, classe, extra, bloqueado) => '<button type="button" class="hud-redondo ' + classe + '" ' + atributo +
       (quantos === 0 || bloqueado ? ' disabled' : '') + '><span class="hud-icone" aria-hidden="true">' + icone + '</span><span class="hud-rotulo">' + rotulo +
       (quantos === undefined || quantos === null ? '' : ' (' + quantos + ')') + '</span>' + (extra ? '<small class="hud-extra">' + extra + '</small>' : '') + '</button>';
-    const presente = BL.vila.temPresente() ? redondo('data-vila="presente"', '🎁', 'Presente do dia', null, 'presente') : '';
+    const presente = BL.vila.temPresente() ? redondo('data-vila="presente"', BL.icone('hud-presente'), 'Presente do dia', null, 'presente') : '';
     const folego = window.Batalha.folego(faz().guerra, Date.now());
-    return '<div class="hud-lateral">' + presente + redondo('data-faz="regar-tudo"', '💧', 'Regar tudo', secos, 'azul') + redondo('data-faz="colher-tudo"', '🧺', 'Colher tudo', n, 'verde') +
-      (proxima ? redondo('data-faz="expandir"', '🗺️', 'Ampliar ' + proxima.colunas + '×' + proxima.linhas, null, 'mapa', falta || num(proxima.custo) + ' 🍃', !!falta) : '') + '</div>' +
-      '<button type="button" class="hud-grande hud-batalhar" data-faz="ir-batalhar"><span class="hud-icone" aria-hidden="true">⚔️</span><b>Batalhar</b><small>Fôlego ' + folego + '/' + window.Batalha.MAX_FOLEGO + '</small></button>' +
-      '<button type="button" class="hud-grande hud-construir" data-faz="construir"><span class="hud-icone" aria-hidden="true">🔨</span><b>Construir</b><small>Vila e defesas</small></button>';
+    return '<div class="hud-lateral">' + presente + redondo('data-faz="regar-tudo"', BL.icone('hud-regar'), 'Regar tudo', secos, 'azul') + redondo('data-faz="colher-tudo"', BL.icone('hud-colher'), 'Colher tudo', n, 'verde') +
+      (proxima ? redondo('data-faz="expandir"', BL.icone('hud-mapa'), 'Ampliar ' + proxima.colunas + '×' + proxima.linhas, null, 'mapa', falta || num(proxima.custo) + ' 🍃', !!falta) : '') + '</div>' +
+      '<button type="button" class="hud-grande hud-batalhar" data-faz="ir-batalhar"><span class="hud-icone" aria-hidden="true">' + BL.icone('nav-batalhar') + '</span><b>Batalhar</b><small>Fôlego ' + folego + '/' + window.Batalha.MAX_FOLEGO + '</small></button>' +
+      '<button type="button" class="hud-grande hud-construir" data-faz="construir"><span class="hud-icone" aria-hidden="true">' + BL.icone('hud-construir') + '</span><b>Construir</b><small>Vila e defesas</small></button>';
   }
 
   /* ---------- Opções do lote tocado ---------- */

@@ -258,7 +258,7 @@
     return 'forte contra ' + todos[m.vence].icone + ' ' + todos[m.vence].nome + ' e fraco contra ' + todos[algoz].icone + ' ' + todos[algoz].nome;
   };
 
-  BL.icone = (nome) => '<img class="ic" src="imagens/icones/' + nome + '.webp" alt="" draggable="false">';
+  BL.icone = (nome) => '<img class="ic" src="imagens/' + (/^(nav|hud)-/.test(nome) ? 'interface' : 'icones') + '/' + nome + '.webp" alt="" draggable="false">';
 
   /* ---------- Personagens com folha de poses (js/poses.js) ---------- */
   /* O personagem fica com "altura" unidades, centralizado em x = 0 e com os pés em y = chao. Sem folha, retorna vazio. */

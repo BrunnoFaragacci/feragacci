@@ -9,10 +9,10 @@
 
   /* Os quatro destinos do menu. O perfil fica no topo, junto das moedas. */
   const abas = [
-    ['vila', 'celeiro', 'Fazenda'],
-    ['animais', 'estrela', 'Animais'],
-    ['batalhar', 'trofeu', 'Batalhar'],
-    ['loja', 'carrinho', 'Loja']
+    ['vila', 'nav-fazenda', 'Fazenda'],
+    ['animais', 'nav-animais', 'Animais'],
+    ['batalhar', 'nav-batalhar', 'Batalhar'],
+    ['loja', 'nav-loja', 'Loja']
   ];
   const num = (n) => BL.vila.formatar(Math.floor(n));
 

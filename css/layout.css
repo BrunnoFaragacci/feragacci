@@ -3,8 +3,8 @@
    usa as cores e as variáveis do tema, sem imagens nem marcas de terceiros. */
 
 /* ---------- Fazenda: campo em tela cheia com HUD ---------- */
-.moldura-campo { position: relative; margin: .6rem -1rem 0; --hud-topo: 3.3rem; }
-.moldura-campo .campo { margin: 0; height: clamp(400px, 66dvh, 680px); }
+.moldura-campo { position: relative; margin: .6rem -1rem 0; --hud-topo: 4.7rem; }
+.moldura-campo .campo { margin: 0; height: clamp(430px, 74dvh, 720px); }
 .moldura-campo .terreno { height: 100%; max-height: none; }
 
 /* Topo: nível e experiência à esquerda, recursos à direita. */
@@ -178,3 +178,82 @@ body.na-fazenda .moldura-campo .hud-xp .barra { border: 2px solid var(--contorno
   .arena-lado { grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: .4rem; justify-content: center; text-align: left; }
   .arena-lado span { grid-row: 1 / span 2; }
 }
+
+/* ---------- Fazenda: acabamento em madeira, como no conceito aprovado ---------- */
+/* Nível: escudo de aço com estrela dourada e placa de madeira. */
+.escudo {
+  position: relative; width: 3rem; height: 3.3rem; font-size: 1.35rem; z-index: 1;
+  background: linear-gradient(#b9c7d6, #5f7690 70%, #4a6078); border: 3px solid var(--contorno); box-shadow: 0 3px 0 var(--contorno), inset 0 0 0 2px rgba(255, 255, 255, .35);
+}
+.escudo i { position: absolute; right: -.45rem; bottom: -.3rem; font-style: normal; font-size: 1.05rem; line-height: 1; color: #ffd23f; text-shadow: 0 0 0 var(--contorno), 1px 1px 0 var(--contorno), -1px -1px 0 var(--contorno), 1px -1px 0 var(--contorno), -1px 1px 0 var(--contorno); }
+body.na-fazenda .moldura-campo .hud-nivel { gap: 0; }
+body.na-fazenda .moldura-campo .hud-xp {
+  margin-left: -.5rem; padding: .2rem .5rem .3rem 1rem; min-width: 7rem; border: 3px solid var(--contorno); border-radius: 10px; box-shadow: 0 3px 0 var(--contorno);
+  background: var(--madeira) repeat var(--moldura);
+}
+.hud-xp small { font-size: .66rem; text-transform: uppercase; letter-spacing: .02em; margin-bottom: .1rem; }
+body.na-fazenda .moldura-campo .hud-xp .barra { background: #2a1a0b; border-color: #2a1a0b; box-shadow: none; }
+body.na-fazenda .moldura-campo .hud-xp .barra-cheia { background: linear-gradient(#b6f06a, #4cae2a); }
+body.na-fazenda .moldura-campo .hud-xp .barra em { color: #fff6e0; text-shadow: 0 1px 0 #000; }
+
+/* Recursos: placa de madeira com o valor em campo escuro e botão + verde. */
+.hud-recursos { gap: .3rem; }
+.hud-recursos .recurso:nth-child(2) { order: 3; }
+body.na-fazenda .moldura-campo .hud-recursos .recurso {
+  position: relative; min-width: 8.6rem; padding: .15rem .3rem .15rem 1.7rem; gap: .3rem; color: #fff6e0;
+  background: var(--madeira) repeat var(--moldura); border: 3px solid var(--contorno); border-radius: 10px; box-shadow: 0 3px 0 var(--contorno);
+}
+.hud-recursos .recurso > svg, .hud-recursos .recurso > img, .hud-recursos .recurso > .ic, .hud-recursos .recurso > .ico {
+  position: absolute; left: -.45rem; top: 50%; translate: 0 -50%; width: 2rem; height: 2rem; filter: drop-shadow(0 2px 0 var(--contorno));
+}
+.rec-corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.05; }
+.rec-corpo small { font-size: .58rem; font-weight: 900; text-transform: uppercase; color: #ffe9bd; text-shadow: 0 1px 0 var(--contorno); }
+.rec-corpo b { margin: 0; padding: 0 .35rem; text-align: right; font-size: .85rem; color: #fff6e0; background: #2a1a0b; border-radius: 6px; }
+.hud-recursos .mais { width: 1.45rem; height: 1.45rem; margin-right: 0; border-radius: 6px; font-size: 1.05rem; background: linear-gradient(#7fd24a, #3f9a22); }
+
+/* Botões redondos: disco verde com aro de madeira e o nome em letras claras. */
+.hud-lateral { gap: .5rem; }
+.hud-redondo { width: 4.1rem; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; gap: .1rem; color: #fff6e0; font-size: .62rem; text-shadow: 0 1px 0 var(--contorno), 0 0 3px var(--contorno), 0 0 3px var(--contorno); }
+.hud-redondo .hud-icone {
+  display: grid; place-items: center; width: 3.1rem; height: 3.1rem; font-size: 1.6rem; line-height: 1; border-radius: 50%; text-shadow: none;
+  background: radial-gradient(circle at 35% 30%, #86c75a, #3b7d27 75%); border: 3px solid var(--contorno); box-shadow: 0 0 0 3px var(--moldura), 0 0 0 5px var(--contorno), 0 4px 0 5px var(--contorno);
+}
+.hud-redondo.azul:not(:disabled), .hud-redondo.verde:not(:disabled), .hud-redondo.presente:not(:disabled) { background: none; }
+.hud-redondo.presente:not(:disabled) .hud-icone { background: radial-gradient(circle at 35% 30%, #ffd86a, #c8870a 75%); }
+.hud-redondo:disabled { opacity: 1; filter: grayscale(.8) brightness(.85); }
+.hud-redondo .hud-extra { color: #ffe9bd; font-size: .56rem; }
+.hud-redondo:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+
+/* Botões grandes: pedra azul e pedra verde, com a faixa de informação escura abaixo. */
+.hud-grande { min-width: 7.6rem; padding: .2rem .8rem 1.5rem; bottom: .7rem; border-radius: 14px; box-shadow: 0 5px 0 var(--contorno), inset 0 0 0 2px rgba(255, 255, 255, .25); }
+.hud-grande .hud-icone { font-size: 2.3rem; margin-top: -1.5rem; }
+.hud-grande b { font-size: 1.1rem; text-transform: uppercase; }
+.hud-grande small {
+  position: absolute; left: .5rem; right: .5rem; bottom: -.55rem; padding: .1rem .3rem; font-size: .66rem; color: #fff6e0; text-shadow: none;
+  background: #2a1a0b; border: 2px solid var(--contorno); border-radius: 8px;
+}
+.hud-batalhar { background: linear-gradient(#8fb0d2, #55789f); }
+.hud-construir { background: linear-gradient(#a2c47a, #66904a); }
+.hud-grande .hud-icone { text-shadow: none; }
+
+/* Barra inferior: abas de madeira, a aba ativa em verde. */
+@media (max-width: 760px) {
+  body.na-fazenda .barra-lateral, .barra-lateral { padding-top: .5rem; }
+  #menu { gap: .3rem; }
+  #menu a {
+    padding: .3rem 0 .25rem; color: #fff6e0; border-radius: 12px 12px 4px 4px;
+    background: var(--madeira) repeat var(--moldura); border: 3px solid var(--contorno); box-shadow: inset 0 0 0 2px rgba(255, 226, 170, .25), 0 3px 0 var(--contorno);
+  }
+  #menu a b { font-size: .74rem; text-shadow: 0 1px 0 var(--contorno), 0 0 3px var(--contorno); }
+  #menu a.ativa { color: #fff; background: linear-gradient(#9be34f, #3f9a22); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35), 0 3px 0 var(--contorno); }
+  #menu a span .ic { width: 1.9em; height: 1.9em; filter: drop-shadow(0 2px 0 var(--contorno)); }
+}
+
+/* ---------- Cenário ilustrado e ícones novos ---------- */
+/* Vila em volta; a clareira ao centro recebe os lotes. Retrato no celular, paisagem nas telas largas. */
+body.na-fazenda .moldura-campo .campo { background: var(--crepusculo), url("../imagens/tema/cenario-retrato.webp") center / cover #6f9b3a; }
+@media (min-aspect-ratio: 1/1) { body.na-fazenda .moldura-campo .campo { background: var(--crepusculo), url("../imagens/tema/cenario-paisagem.webp") center / cover #6f9b3a; } }
+.hud-icone .ic, .hud-icone img { display: block; width: 2.1rem; height: 2.1rem; object-fit: contain; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .35)); }
+.hud-grande .hud-icone .ic { width: 3rem; height: 3rem; }
+.hud-grande .hud-icone { margin-top: -1.9rem; }
+@media (max-width: 760px) { #menu a span .ic { width: 2.4rem; height: 2.4rem; } #menu a span { display: block; line-height: 0; } }
