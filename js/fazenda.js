@@ -170,7 +170,7 @@
       '<polygon class="gramado" points="' + [topo, lado, ponta, base].map((p) => par(p)).join(' ') + '"/>' +
       lista.map((k) => {
         const [cx, cy] = centro(k), [x, y] = k.split(',').map(Number);
-        return '<polygon class="lote' + ((x + y) % 2 ? ' impar' : '') + '" data-lote="' + k + '" points="' + losango(cx, cy) + '" tabindex="0" role="button" aria-label="' + esc(descricao(k, true)) + '"/>';
+        return '<polygon class="lote' + ((x + y) % 2 ? ' impar' : '') + (lotesGuia().includes(k) ? ' guia-alvo' : '') + '" data-lote="' + k + '" points="' + losango(cx, cy) + '" tabindex="0" role="button" aria-label="' + esc(descricao(k, true)) + '"/>';
       }).join('') +
       '<polygon class="selecao" points="' + (movendo || aberto ? losango(...centro(movendo || aberto)) : '') + '"/>' +
       '<g class="itens" aria-hidden="true">' + lista.map((k) => {
@@ -216,6 +216,68 @@
   const marcas = (lista) => lista.map((k) => '<polygon class="alvo" points="' + losango(...centro(k), 43, 21.5) + '"/>').join('');
   /* Lotes em que a ação ("colher" ou "regar") está disponível agora. */
   const prontosPara = (acao) => { const agora = Date.now(); return chaves().filter((k) => F.acaoDe(faz().lotes[k], agora) === acao); };
+
+  /* ---------- Guia de primeiras missões da Capi ----------
+     Só para quem está começando (saves antigos com progresso nascem com o guia encerrado,
+     ver js/base.js). Acompanha as ações reais; o que for feito fora de ordem também conta. */
+  const MISSOES_GUIA = [
+    ['colher', '🥕 Colha as cenouras prontas'],
+    ['plantar', '🌱 Plante no lote vazio que está brilhando'],
+    ['regar', '💧 Regue o trigo para crescer mais rápido'],
+    ['duelo', '🐾 Conheça sua Onça Noturna e vença o duelo de estreia contra o Bento']
+  ];
+  const guia = () => BL.estado.guia;
+  const guiaAtivo = () => !!guia() && !guia().encerrado && !(BL.mestre && BL.mestre.ativo());
+  /* O que já dá para saber olhando o estado, sem depender do caminho que o jogador fez. */
+  function sincronizarGuia() {
+    if (!guiaAtivo()) return;
+    const feitos = guia().feitos, agora = Date.now();
+    if (BL.estado.arena.degrau > 0) feitos.duelo = true;
+    if (guia().colhidas >= 1 && !chaves().some((k) => {
+      const item = faz().lotes[k];
+      return item && item.t === 'solo' && item.c === 'cenoura' && F.situacao(item, agora).tipo === 'maduro';
+    })) feitos.colher = true;
+    if (Object.values(faz().lotes).some((item) => item && item.t === 'solo' && item.c && item.a)) feitos.regar = true;
+  }
+  const missaoAtual = () => { const m = MISSOES_GUIA.find(([id]) => !guia().feitos[id]); return m ? m[0] : ''; };
+  /* Lotes que pulsam no campo: os da missão atual. */
+  function lotesGuia() {
+    if (!guiaAtivo()) return [];
+    sincronizarGuia();
+    const atual = missaoAtual(), agora = Date.now();
+    if (atual === 'colher') return prontosPara('colher');
+    if (atual === 'plantar') return chaves().filter((k) => F.situacao(faz().lotes[k], agora).tipo === 'vazio');
+    if (atual === 'regar') return prontosPara('regar');
+    return [];
+  }
+  /* Registra uma ação de verdade no campo (colher, plantar, regar) e comemora sem bloquear. */
+  function marcarGuia(acao) {
+    if (!guiaAtivo() || !guia().feitos.hasOwnProperty(acao)) return;
+    if (acao === 'colher') guia().colhidas++;
+    const antes = guia().feitos[acao];
+    if (acao !== 'colher' || guia().colhidas >= 2) guia().feitos[acao] = true;
+    sincronizarGuia();
+    if (!antes && guia().feitos[acao]) {
+      const rotulo = MISSOES_GUIA.find(([id]) => id === acao)[1].replace(/^\S+\s/, '');
+      BL.aviso('✅ Missão cumprida: ' + rotulo.charAt(0).toLowerCase() + rotulo.slice(1));
+    }
+  }
+  function cartaoGuia() {
+    if (!guiaAtivo()) return '';
+    sincronizarGuia();
+    const feitos = guia().feitos, atual = missaoAtual();
+    if (!atual) {
+      return '<div class="cartao centro guia-cartao">' + BL.mascote('comemorando', 96) +
+        '<h2>Você pegou o jeito! 🎉</h2><p class="sub">Fazenda cuidada e primeiro duelo vencido. Agora é com você: capture novos Feramons e suba na Arena, do Bronze à Lenda.</p>' +
+        '<button type="button" class="botao verde" data-faz="guia-fechar">Continuar jogando</button></div>';
+    }
+    return '<div class="cartao guia-cartao"><div class="guia-topo">' + BL.mascote('falando', 72) +
+      '<div><strong>Oi! Eu sou a Capi.</strong><p class="sub guia-sub">Vamos cuidar da fazenda juntos?</p></div></div>' +
+      '<ol class="guia-passos">' + MISSOES_GUIA.map(([id, rotulo]) =>
+        '<li class="' + (feitos[id] ? 'feito' : id === atual ? 'atual' : '') + '">' + (feitos[id] ? '✅ ' : '') + rotulo + '</li>').join('') + '</ol>' +
+      (atual === 'duelo' ? '<a class="botao verde guia-arena" href="#/batalhar">Ir para a Arena</a>' : '') +
+      '<button type="button" class="botao texto guia-pular" data-faz="guia-pular">Pular o guia</button></div>';
+  }
 
   function status() {
     const f = faz(), n = F.nivel(BL.estado), de = F.xpDoNivel(n), ate = F.xpDoNivel(n + 1);
@@ -347,7 +409,7 @@
     BL.vidaFazenda.ligar();
     aberto = movendo = '';
     destaque = false;
-    return '<div class="fazenda"><div class="coluna-campo"><h1>Fazenda da Capi</h1>' +
+    return '<div class="fazenda"><div class="coluna-campo"><h1>Fazenda da Capi</h1><div class="guia-capi">' + cartaoGuia() + '</div>' +
       '<div class="palco-campo"><div class="moldura-campo"><div class="campo">' + campo() + '</div><div class="status-fazenda">' + status() + '</div><div class="barra-campo">' + barraDoCampo() + '</div></div>' +
       '<div class="ficha-lote" role="dialog" aria-label="Opções do lote" hidden></div></div>' +
       '<p class="info-lote" aria-live="polite">' + info() + '</p></div>' +
@@ -433,6 +495,10 @@
 
   function refazer() {
     if (!$('.fazenda')) return;
+    trocar('.guia-capi', cartaoGuia());
+    const alvosGuia = lotesGuia();
+    document.querySelectorAll('.campo polygon.lote[data-lote]').forEach((el) =>
+      el.classList.toggle('guia-alvo', alvosGuia.includes(el.dataset.lote)));
     atualizarCampo();
     trocar('.status-fazenda', status());
     trocar('.info-lote', info());
@@ -523,7 +589,7 @@
   /* Executa uma operação no lote e mostra o que aconteceu. */
   function operar(chave, operacao) {
     const r = operacao(chave, Date.now());
-    if (r && r.ok) { ondeCapi = chave; quandoCapi = Date.now(); efeito(r, chave); return true; }
+    if (r && r.ok) { ondeCapi = chave; quandoCapi = Date.now(); efeito(r, chave); marcarGuia(r.acao); return true; }
     if (r && r.motivo && gesto && !gesto.avisou) { gesto.avisou = true; BL.som('errado'); BL.aviso(r.motivo); }
     return false;
   }
@@ -647,7 +713,8 @@
       if (operar(chave, operacao)) aberto = '';
       encerrarGesto();
     };
-    if (acao === 'fechar') aberto = '';
+    if (acao === 'guia-pular' || acao === 'guia-fechar') { guia().encerrado = true; BL.salvar(); BL.som('toque'); }
+    else if (acao === 'fechar') aberto = '';
     else if (acao === 'cancelar') { movendo = ''; destaque = false; }
     else if (acao === 'aba') { abaLivre = id; BL.som('toque'); }
     else if (acao === 'regar' || acao === 'adubar' || acao === 'alimentar') { noLote((k, t) => F[acao](e, k, t)); return; }

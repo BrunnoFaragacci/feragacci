@@ -53,6 +53,9 @@
       diario: { data: BL.dia(), toques: 0 },
       /* Arena: bots vencidos na escada e resultados contra amigos (ver js/arena-regras.js). */
       arena: { degrau: 0, vitorias: 0, amigos: { v: 0, d: 0 } },
+      /* Guia de primeiras missões da Capi (ver js/fazenda.js): só para quem está começando.
+         "encerrado" vale tanto para quem pulou quanto para quem terminou e comemorou. */
+      guia: { encerrado: false, colhidas: 0, feitos: { colher: false, plantar: false, regar: false, duelo: false } },
       /* Itens dos animais (ver js/itens-regras.js). "presente": o baú grátis já foi aberto. */
       mochila: { essencia: 0, itens: {}, presente: false },
       /* Modo idle (ver js/vila.js). "predios" guarda somente os níveis comprados. */
@@ -105,6 +108,11 @@
     if (objeto(dados) && dados.moedas === undefined && typeof dados.gemas === 'number') dados = Object.assign({}, dados, { moedas: dados.gemas });
     const r = mesclar(estadoInicial(), dados);
     if (objeto(dados)) ANTIGOS.forEach((k) => { if (dados[k] !== undefined) r[k] = dados[k]; });
+    /* Save anterior ao guia, já com progresso: o guia não aparece para quem já joga. */
+    if (objeto(dados) && !objeto(dados.guia) &&
+      (r.fazenda.xp > 0 || r.arena.degrau > 0 || r.vila.mexido > 0 ||
+        Object.keys(r.itens).length > 0 || Object.keys(r.mochila.itens).length > 0 ||
+        Object.keys(r.fazenda.celeiro).length > 0)) r.guia.encerrado = true;
     if (window.Fazenda) window.Fazenda.reformular(r);
     return r;
   }

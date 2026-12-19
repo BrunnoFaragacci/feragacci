@@ -246,6 +246,19 @@ button, a, label { touch-action: manipulation; }
 .lote { fill: #7cc443; stroke: #4c8a24; stroke-width: 2.5; cursor: pointer; outline: none; }
 .lote.impar { fill: #86cc4c; }
 .lote:focus-visible { stroke: var(--azul); stroke-width: 4; }
+/* Guia de primeiras missões da Capi: cartão acima do campo e lote da missão pulsando. */
+.guia-capi:empty { display: none; }
+.guia-cartao { margin-bottom: 1rem; }
+.guia-topo { display: flex; align-items: center; gap: .8rem; }
+.guia-sub { margin: .15rem 0 0; }
+.guia-passos { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.guia-passos li { border: 2px solid var(--borda); border-radius: 13px; padding: .55rem .8rem; font-weight: 800; background: var(--fundo); }
+.guia-passos li.feito { opacity: .62; text-decoration: line-through; }
+.guia-passos li.atual { border-color: var(--verde-texto); box-shadow: 0 0 0 3px var(--verde-claro); }
+.guia-arena { display: block; text-align: center; margin-top: .9rem; text-decoration: none; }
+.guia-pular { display: block; margin: .4rem auto 0; }
+.lote.guia-alvo { stroke: #fff; stroke-width: 5; animation: guia-pulsa 1.1s ease-in-out infinite alternate; }
+@keyframes guia-pulsa { to { stroke-width: 8; filter: brightness(1.18); } }
 .lateral-terra { fill: #8a5a30; }
 .itens, .fazendeiro, .flutuantes, .alvos, .selecao { pointer-events: none; }
 .itens .toque { fill: transparent; pointer-events: all; cursor: pointer; }
