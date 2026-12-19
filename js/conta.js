@@ -250,9 +250,20 @@
     document.body.classList.remove('em-sessao');
     document.body.classList.add('na-entrada');
     let criando = false;
+    /* A entrada abre nas boas-vindas, que explicam o jogo e deixam jogar sem conta; o formulário
+       de conta fica recolhido atrás do botão secundário. Com mensagem (sessão expirada), abre
+       direto no formulário. */
     const tela = BL.el(
       '<div class="entrada"><div class="entrada-caixa">' + BL.mascote('acenando', 130) +
       '<h1 class="marca">feragacci</h1>' +
+      '<div class="boas-vindas">' +
+      '<p class="apresentacao">Plante, colha, capture Feramons e suba na Arena. Direto no navegador, sem baixar nada.</p>' +
+      '<div class="chips entrada-chips"><span class="chip">🌽 Plante e colha</span><span class="chip">🐾 Capture Feramons</span><span class="chip">⚔️ Vença na Arena</span></div>' +
+      '<button type="button" class="botao verde grande visitante">▶ Jogar agora</button>' +
+      '<button type="button" class="botao contorno abrir-conta">Já tenho conta · Criar conta</button>' +
+      '<p class="miudo">Jogando sem conta, o progresso fica salvo neste navegador. Você pode criar a conta depois, sem perder a fazenda.</p>' +
+      '</div>' +
+      '<div class="conta-formulario" hidden>' +
       '<div class="alternar" role="tablist"><button type="button" role="tab" data-modo="entrar">Entrar</button><button type="button" role="tab" data-modo="criar">Criar conta</button></div>' +
       '<form novalidate>' +
       '<label>Usuário<input name="usuario" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" required></label>' +
@@ -260,7 +271,8 @@
       '<label class="confirmacao">Repita a senha<input name="confirmacao" type="password" autocomplete="new-password" maxlength="72"></label>' +
       '<p class="regra"></p><p class="erro" role="alert"></p>' +
       '<button type="submit" class="botao"></button></form>' +
-      '<button type="button" class="botao texto visitante">Continuar sem conta</button>' +
+      '<button type="button" class="botao texto voltar">← Voltar</button>' +
+      '</div>' +
       '</div></div>');
     const form = tela.querySelector('form');
     const erro = tela.querySelector('.erro');
@@ -305,7 +317,17 @@
       BL.atualizarDia();
       mostrarSite();
     });
+    /* Alterna entre as boas-vindas e o formulário de conta. */
+    function mostrarFormulario(mostrar) {
+      tela.classList.toggle('com-formulario', mostrar);
+      tela.querySelector('.boas-vindas').hidden = mostrar;
+      tela.querySelector('.conta-formulario').hidden = !mostrar;
+      if (mostrar) form.usuario.focus();
+    }
+    tela.querySelector('.abrir-conta').addEventListener('click', () => mostrarFormulario(true));
+    tela.querySelector('.voltar').addEventListener('click', () => mostrarFormulario(false));
     modo(false);
+    if (mensagem) mostrarFormulario(true);
     document.body.appendChild(tela);
   }
   conta.telaLogin = telaLogin;
