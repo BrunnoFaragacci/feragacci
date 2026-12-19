@@ -102,8 +102,9 @@
       return '<div class="du-adversario">' + S.personagem(bot.id, bot.nivel, 'surge') + '<span>' + F.PERSONAGENS[bot.id].nome + ' · nível ' + bot.nivel + ' ' + BL.elementosDe(bot.id) + ' · ' + bot.golpes.map((g) => G[g].icone).join(' ') + '</span></div>';
     }
     const situacao = amigo ? '<b>' + esc(amigo.nome) + '</b> está na sala' + (amigo.pronto ? ' e já está pronto.' : '. Aguardando a escolha.')
-      : anfitriao ? 'Envie este código ao seu amigo e aguarde.' : 'Procurando a sala...';
-    return '<div class="cartao du-sala"><p>Código da sala</p><p class="du-codigo">' + sala.codigo + '</p><p class="sub" role="status">' + situacao + '</p></div>';
+      : anfitriao ? 'Envie o convite ao seu amigo e aguarde.' : 'Procurando a sala...';
+    return '<div class="cartao du-sala"><p>Código da sala</p><p class="du-codigo">' + sala.codigo + '</p><p class="sub" role="status">' + situacao + '</p>' +
+      (anfitriao && !amigo ? BL.arena.botoesConvite(sala.codigo) : '') + '</div>';
   }
 
   function botaoDeLutar() {

@@ -824,6 +824,8 @@ e-s { display: inline-block; width: 1.35em; height: 1.35em; margin: -.15em 0; ve
 .du-sala { width: min(100%, 360px); margin: 0; text-align: center; }
 .du-sala p { margin: 0; }
 .du-codigo { font-size: 2.4rem; font-weight: 900; letter-spacing: .25em; user-select: all; -webkit-user-select: all; }
+.du-link { margin-top: .5rem; font-size: .85rem; opacity: .75; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.du-convite { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .6rem; }
 .du-forma { width: min(100%, 520px); margin: .3rem 0; }
 .du-forma p { margin: 0 0 .3rem; }
 .du-ganhos { list-style: none; margin: 0 0 1rem; padding: 0; font-weight: 900; }
