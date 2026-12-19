@@ -1,5 +1,5 @@
 /* Funcionamento sem internet: busca na rede e, se falhar, usa a cópia salva. */
-const CACHE = 'feragacci-v50';
+const CACHE = 'feragacci-v51';
 const FIGURAS = ['planta-cenoura', 'planta-trigo', 'planta-milho', 'planta-batata', 'planta-tomate', 'planta-morango', 'planta-girassol', 'planta-abobora', 'muda', 'broto-cenoura', 'broto-trigo', 'broto-milho', 'broto-batata', 'broto-tomate', 'broto-morango', 'broto-girassol', 'broto-abobora', 'brotinhos', 'flor', 'arvore', 'pinheiro', 'lanterna', 'barraca', 'fonte', 'estatua', 'casa', 'cerca', 'torre', 'canhao', 'abelhinha', 'colmeia', 'horta', 'quiosque', 'livraria', 'escola', 'museu', 'foguete', 'item-cenoura', 'item-trigo', 'item-milho', 'item-batata', 'item-tomate', 'item-morango', 'item-girassol', 'item-abobora', 'item-ovo', 'item-leite', 'item-la', 'item-mel', 'item-adubo', 'item-agua', 'item-folha', 'item-brilho', 'galinha', 'vaca', 'ovelha', 'chacal'];
 const TRAJES = ['teias', 'noite', 'ferro', 'encanador', 'reino', 'magia', 'ninja', 'guerreiro', 'pirata', 'estelar', 'sombrio', 'gelo', 'lunar', 'gala', 'sombria', 'desafio', 'rosa', 'explorador', 'plantao'];
 const ITENS = ['garra', 'esporao', 'lamina', 'martelo', 'espada', 'colete', 'escudo', 'peitoral', 'cristal', 'dragao', 'sino', 'trevo', 'anel', 'orbe', 'coroa', 'bau'];
