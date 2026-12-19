@@ -52,7 +52,7 @@
       fazendeiro: 'capi',
       diario: { data: BL.dia(), toques: 0 },
       /* Arena: bots vencidos na escada e resultados contra amigos (ver js/arena-regras.js). */
-      arena: { degrau: 0, vitorias: 0, amigos: { v: 0, d: 0 } },
+      arena: { degrau: 0, vitorias: 0, amigos: { v: 0, d: 0 }, derrotasEstreia: 0 },
       /* Guia de primeiras missões da Capi (ver js/fazenda.js): só para quem está começando.
          "encerrado" vale tanto para quem pulou quanto para quem terminou e comemorou. */
       guia: { encerrado: false, colhidas: 0, feitos: { colher: false, plantar: false, regar: false, duelo: false } },
@@ -179,7 +179,7 @@
     const maiores = (a, b) => Object.keys(b).forEach((k) => { a[k] = Math.max(Number(a[k]) || 0, Number(b[k]) || 0); });
     Object.assign(r.itens, antiga.itens);
     maiores(r.arena.amigos, antiga.arena.amigos);
-    ['degrau', 'vitorias'].forEach((k) => { r.arena[k] = Math.max(r.arena[k], antiga.arena[k]); });
+    ['degrau', 'vitorias', 'derrotasEstreia'].forEach((k) => { r.arena[k] = Math.max(Number(r.arena[k]) || 0, Number(antiga.arena[k]) || 0); });
     if (antiga.diario.data === r.diario.data) r.diario.toques = Math.max(r.diario.toques, antiga.diario.toques);
     /* A fazenda acompanha o saldo de folhas, pois ambos mudam juntos. */
     const comFazenda = [recente, antiga];

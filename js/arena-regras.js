@@ -35,7 +35,7 @@
     const campeao = n % POR_DIVISAO === POR_DIVISAO - 1, naturais = D.NATURAIS[id], extras = EXTRAS[id];
     /* O Ataque rápido é de todos. Bronze e Prata levam mais uma habilidade própria; Ouro e Platina, duas; Diamante e Lenda trocam a própria por outras. */
     const golpes = divisao < 2 ? naturais.slice(0, 2) : divisao < 4 ? [naturais[0], naturais[1], extras[0]] : [naturais[0], extras[0], extras[1]];
-    return {
+    const b = {
       n, id, nome: NOMES[n], divisao, campeao, golpes,
       nivel: 1 + Math.round(t * 14),
       vantagem: { vida: arredondar(0.8 + 0.7 * t + (campeao ? 0.08 : 0)), golpe: arredondar(0.65 + 0.65 * t), especial: arredondar(0.6 + 0.55 * t) },
@@ -45,6 +45,13 @@
         transforma: divisao >= 1
       }
     };
+    /* O Bento é o duelo de estreia: bem mais fraco e lento, para a primeira luta ensinar
+       os botões em vez de punir quem ainda não os conhece. Os demais seguem a curva. */
+    if (n === 0) {
+      b.vantagem = { vida: 0.55, golpe: 0.45, especial: 0.4 };
+      b.ia = { esquiva: 0, confronto: 0, demora: 2.2, varia: 1.6, transforma: false };
+    }
+    return b;
   }
   const BOTS = NOMES.map((_, n) => bot(n));
 
@@ -55,9 +62,27 @@
   /* Podem ser enfrentados os já vencidos e o próximo da escada. */
   const liberado = (estado, n) => Number.isInteger(n) && n >= 0 && n < BOTS.length && n <= vencidos(estado);
 
+  /* Cansaço do Bento: cada derrota do jogador antes da primeira vitória tira 10% da vida
+     dele na próxima tentativa, até 30%. Depois de vencido, não vale mais. */
+  const cansaco = (estado) => (vencidos(estado) > 0 ? 0 : Math.min(3, Math.max(0, Math.floor(estado.arena.derrotasEstreia) || 0)) * 10);
+  /* O bot como ele entra na luta: o Bento cansado vem com menos vida. */
+  function botPara(estado, n) {
+    const b = BOTS[n], c = n === 0 ? cansaco(estado) : 0;
+    if (!c) return b;
+    return Object.assign({}, b, { vantagem: Object.assign({}, b.vantagem, { vida: arredondar(b.vantagem.vida * (1 - c / 100)) }) });
+  }
+
   /* Encerra a luta contra o bot n. Somente a vitória conta; não há rebaixamento. */
   function concluir(estado, n, venceu, agora, sorteio = Math.random) {
-    if (!venceu || !liberado(estado, n)) return { venceu: false };
+    if (!liberado(estado, n)) return { venceu: false };
+    if (!venceu) {
+      if (n === 0 && vencidos(estado) === 0) {
+        estado.arena.derrotasEstreia = (Math.floor(estado.arena.derrotasEstreia) || 0) + 1;
+        estado.vila.mexido = agora;
+        return { venceu: false, cansaco: cansaco(estado) };
+      }
+      return { venceu: false };
+    }
     const primeira = n === vencidos(estado), p = premio(n, primeira);
     estado.vila.folhas += p.folhas;
     estado.moedas += p.moedas;
@@ -85,7 +110,7 @@
     return c.length === 5 && Array.from(c).every((l) => LETRAS.includes(l)) ? c : '';
   };
 
-  const Arena = { DIVISOES, POR_DIVISAO, BOTS, premio, vencidos, liberado, concluir, registrarAmistoso, novoCodigo, lerCodigo };
+  const Arena = { DIVISOES, POR_DIVISAO, BOTS, premio, vencidos, liberado, cansaco, botPara, concluir, registrarAmistoso, novoCodigo, lerCodigo };
   if (node) module.exports = Arena;
   else raiz.Arena = Arena;
 })(typeof window !== 'undefined' ? window : globalThis);

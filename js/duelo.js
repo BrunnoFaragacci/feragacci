@@ -242,8 +242,11 @@
   function enfrentarBot(n) {
     F.criar(BL.estado, Date.now());
     if (duelo || !A.liberado(BL.estado, n)) return;
-    const bot = A.BOTS[n], divisao = A.DIVISOES[bot.divisao];
-    abrirEscolha('Arena', bot.nome, divisao.icone + ' ' + divisao.nome + ' · adversário ' + (n + 1) + ' de ' + A.BOTS.length, { modo: 'bot', bot });
+    const bot = A.botPara(BL.estado, n), divisao = A.DIVISOES[bot.divisao];
+    /* O duelo de estreia (Bento ainda não vencido) ganha dicas uma de cada vez. */
+    const estreia = n === 0 && A.vencidos(BL.estado) === 0;
+    abrirEscolha('Arena', bot.nome, divisao.icone + ' ' + divisao.nome + ' · adversário ' + (n + 1) + ' de ' + A.BOTS.length +
+      (estreia && A.cansaco(BL.estado) ? ' · Bento está cansado: −' + A.cansaco(BL.estado) + '% de vida' : ''), { modo: 'bot', bot, estreia });
   }
 
   /* Figura de um lutador no campo. */
@@ -274,8 +277,10 @@
   function comandos(d) {
     if (!d.treino) {
       return '<div class="du-comandos">' + d.lutadores[duelo.eu].golpes.map(botaoDeGolpe).join('') + botaoDaForma(false) + ESQUIVA + '</div>' +
-        '<p class="bt-dica">Os animais lutam sozinhos. Use as habilidades quando houver energia, transforme-se quando a fúria (barra vermelha) encher e desvie quando surgir o aviso vermelho. O rival traz ' +
-        d.lutadores[1 - duelo.eu].golpes.map((g) => G[g].icone).join(' ') + '.</p>' +
+        (duelo.estreia
+          ? '<p class="bt-dica du-dica-estreia" role="status">Eles lutam sozinhos! Toque em Ataque rápido quando o botão acender.</p>'
+          : '<p class="bt-dica">Os animais lutam sozinhos. Use as habilidades quando houver energia, transforme-se quando a fúria (barra vermelha) encher e desvie quando surgir o aviso vermelho. O rival traz ' +
+            d.lutadores[1 - duelo.eu].golpes.map((g) => G[g].icone).join(' ') + '.</p>') +
         (podeAutomatico() && !d.amistoso ? '<button type="button" class="botao pequeno contorno du-auto" data-duelo="automatico" aria-pressed="' + automatico + '">🤖 Automático: ' + (automatico ? 'ligado' : 'desligado') + '</button>' : '');
     }
     const rival = (id, nome) => '<button type="button" class="botao pequeno ' + (d.treino === id ? 'azul' : 'contorno') + '" data-duelo="rival" data-id="' + id + '" aria-pressed="' + (d.treino === id) + '">' + nome + '</button>';
@@ -1026,6 +1031,21 @@
     const ele = d.lutadores[1 - duelo.eu];
     if (ele.estado !== 'carga' && !d.ataques.some((a) => a.de !== duelo.eu && (a.ligado && forma(a.tipo) === 'continuo' || a.t < Math.max(0.7, G[a.tipo].atraso || 0)))) duelo.ameaca = false;
     esquiva.classList.toggle('urgente', duelo.ameaca && !esquiva.disabled);
+    /* Duelo de estreia: uma dica por vez, só a que serve agora. */
+    if (duelo.estreia) {
+      const dica = tela.querySelector('.du-dica-estreia');
+      if (dica) {
+        const segundo = eu.golpes[1];
+        const texto = d.fim ? 'Luta encerrada.'
+          : duelo.ameaca && !esquiva.disabled ? 'Desvie agora! Toque em Desviar para sair do golpe do Bento.'
+          : !eu.transformado && eu.furia >= 100 ? 'A fúria encheu! Toque em Transformação para ficar mais forte.'
+          : !eu.transformado && eu.furia >= 70 ? 'A barra vermelha é a fúria: quando encher, você poderá se transformar.'
+          : segundo && ativo && !D.impedimento(d, duelo.eu, segundo)
+            ? 'Sua energia liberou ' + G[segundo].nome + ': toque no botão para usar.'
+            : 'Eles lutam sozinhos! Toque em Ataque rápido quando o botão acender.';
+        if (dica.textContent !== texto) dica.textContent = texto;
+      }
+    }
   }
 
   const convidado = () => duelo.modo === 'amigo' && !duelo.anfitriao;
@@ -1163,7 +1183,8 @@
     if (!r.venceu) {
       BL.som('derrota');
       const outra = await BL.dialogo({
-        titulo: 'Derrota', texto: antes.bot.nome + ' venceu desta vez. Nada foi perdido: treine o animal, troque as habilidades ou tente novamente.',
+        titulo: 'Derrota', texto: antes.bot.nome + ' venceu desta vez. Nada foi perdido: ' +
+          (r.cansaco ? 'ele ficou cansado e volta com −' + r.cansaco + '% de vida. Tente novamente!' : 'treine o animal, troque as habilidades ou tente novamente.'),
         botoes: [{ rotulo: 'Tentar novamente', valor: true }, { rotulo: 'Fechar', valor: false, classe: 'texto' }]
       });
       if (outra) enfrentarBot(n);

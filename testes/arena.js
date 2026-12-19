@@ -20,10 +20,32 @@ A.BOTS.forEach((b, n) => {
   assert(b.nivel >= 1 && b.nivel <= 15 && (!n || b.nivel >= A.BOTS[n - 1].nivel));
 });
 
+/* O Bento, duelo de estreia, é bem mais fraco e lento; os demais seguem a curva de sempre. */
+assert.deepStrictEqual(A.BOTS[0].vantagem, { vida: 0.55, golpe: 0.45, especial: 0.4 });
+assert.deepStrictEqual(A.BOTS[0].ia, { esquiva: 0, confronto: 0, demora: 2.2, varia: 1.6, transforma: false });
+assert.deepStrictEqual(A.BOTS[1].vantagem, { vida: 0.82, golpe: 0.67, especial: 0.62 });
+assert.deepStrictEqual(A.BOTS[1].ia, { esquiva: 0.07, confronto: 0.02, demora: 1.27, varia: 1.37, transforma: false });
+assert.deepStrictEqual(A.BOTS[29].vantagem, { vida: 1.58, golpe: 1.3, especial: 1.15 });
+
+/* Cansaço do Bento: -10% de vida por derrota antes da primeira vitória, até -30%. */
+const estreia = { moedas: 0, vila: { folhas: 0, mexido: 0 }, arena: { degrau: 0, vitorias: 0, amigos: { v: 0, d: 0 }, derrotasEstreia: 0 } };
+assert.strictEqual(A.cansaco(estreia), 0);
+assert.strictEqual(A.botPara(estreia, 0), A.BOTS[0]);
+[10, 20, 30, 30, 30].forEach((esperado, i) => {
+  assert.deepStrictEqual(A.concluir(estreia, 0, false, 100 + i), { venceu: false, cansaco: esperado });
+  assert.strictEqual(A.cansaco(estreia), esperado);
+});
+assert.strictEqual(A.botPara(estreia, 0).vantagem.vida, 0.39);
+assert.strictEqual(A.botPara(estreia, 1), A.BOTS[1]);
+estreia.arena.degrau = 1;
+assert.strictEqual(A.cansaco(estreia), 0);
+assert.strictEqual(A.botPara(estreia, 0), A.BOTS[0]);
+assert.deepStrictEqual(A.concluir(estreia, 0, false, 200), { venceu: false });
+
 /* Somente o próximo e os já vencidos podem ser enfrentados; a primeira vitória vale mais. */
 const e = { moedas: 0, vila: { folhas: 0, mexido: 0 }, arena: { degrau: 0, vitorias: 0, amigos: { v: 0, d: 0 } } };
 assert(A.liberado(e, 0) && !A.liberado(e, 1) && !A.liberado(e, -1) && !A.liberado(e, 0.5));
-assert.deepStrictEqual(A.concluir(e, 0, false, 5), { venceu: false });
+assert.deepStrictEqual(A.concluir(e, 0, false, 5), { venceu: false, cansaco: 10 });
 assert.deepStrictEqual(A.concluir(e, 3, true, 5), { venceu: false });
 let r = A.concluir(e, 0, true, 10);
 assert(r.primeira && r.folhas === 60 && r.moedas === 10 && !r.divisao && e.arena.degrau === 1 && e.vila.folhas === 60 && e.moedas === 10 && e.vila.mexido === 10);
