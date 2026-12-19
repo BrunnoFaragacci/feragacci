@@ -11,6 +11,47 @@
 
   let modo = 'bots', conectando = false, outrasAbertas = false;
 
+  /* Convite por link: ?sala=CÓDIGO na abertura do site. O código continua valendo como reserva. */
+  let convite = A.lerCodigo(new URLSearchParams(location.search).get('sala'));
+  const linkDaSala = (codigo) => location.origin + location.pathname + '?sala=' + codigo;
+  const textoDoConvite = (codigo) => 'Te desafiei no Feragacci! Toca no link pra entrar na minha sala e duelar: ' + linkDaSala(codigo);
+
+  /* Botões de convite mostrados na sala de quem criou (ver js/duelo.js). */
+  function botoesConvite(codigo) {
+    return '<p class="du-link">' + linkDaSala(codigo).replace(/^https?:\/\//, '') + '</p>' +
+      '<div class="du-convite">' +
+      '<button type="button" class="botao verde" data-convite="whatsapp" data-codigo="' + codigo + '">Enviar no WhatsApp</button>' +
+      '<button type="button" class="botao contorno" data-convite="copiar" data-codigo="' + codigo + '">Copiar link</button>' +
+      '</div>';
+  }
+
+  async function convidar(acao, codigo) {
+    const texto = textoDoConvite(codigo);
+    if (acao === 'whatsapp') {
+      window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+    } else if (navigator.share) {
+      try { await navigator.share({ title: 'Feragacci', text: texto, url: linkDaSala(codigo) }); } catch (e) { /* cancelado */ }
+    } else {
+      try {
+        await navigator.clipboard.writeText(linkDaSala(codigo));
+        BL.aviso('Link copiado. Envie ao seu amigo.');
+      } catch (e) {
+        BL.aviso('Copie o link da sala: ' + linkDaSala(codigo));
+      }
+    }
+  }
+
+  /* Depois da entrada no site, quem chegou por um link de convite entra direto na sala. */
+  function entrarPorConvite() {
+    if (!convite) return;
+    const codigo = convite;
+    convite = '';
+    history.replaceState(null, '', location.pathname + location.hash);
+    modo = 'amigo';
+    if (!location.hash.startsWith('#/batalhar')) location.hash = '#/batalhar';
+    conectar(codigo, false);
+  }
+
   const premioDe = (n, primeira) => {
     const p = A.premio(n, primeira);
     return p.folhas + ' 🍃' + (p.moedas ? ' e ' + p.moedas + ' 🪙' : '');
@@ -83,8 +124,8 @@
 
   function amigo() {
     const r = BL.estado.arena.amigos;
-    return '<p class="sub">Uma pessoa cria a sala e envia o código à outra. As duas precisam estar com o site aberto ao mesmo tempo.</p>' +
-      '<div class="cartao"><h2>Criar uma sala</h2><p class="sub">Você recebe um código de cinco caracteres.</p><button type="button" class="botao largo vermelho" data-arena="criar"' + (conectando ? ' disabled' : '') + '>Criar sala</button></div>' +
+    return '<p class="sub">Uma pessoa cria a sala e envia o link de convite à outra. As duas precisam estar com o site aberto ao mesmo tempo.</p>' +
+      '<div class="cartao"><h2>Criar uma sala</h2><p class="sub">Você recebe um link para enviar ao amigo (e um código de cinco caracteres, se preferir).</p><button type="button" class="botao largo vermelho" data-arena="criar"' + (conectando ? ' disabled' : '') + '>Criar sala</button></div>' +
       '<div class="cartao"><h2>Entrar na sala de um amigo</h2><form class="arena-entrar" data-arena-form><input type="text" name="codigo" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código" aria-label="Código da sala">' +
       '<button type="submit" class="botao azul"' + (conectando ? ' disabled' : '') + '>Entrar</button></form></div>' +
       '<div class="cartao centro"><p><strong>Contra amigos:</strong> ' + Number(r.v) + (r.v === 1 ? ' vitória' : ' vitórias') + ' e ' + Number(r.d) + (r.d === 1 ? ' derrota' : ' derrotas') + '.</p></div>';
@@ -114,6 +155,8 @@
   }
 
   document.addEventListener('click', (ev) => {
+    const conv = ev.target.closest('[data-convite]');
+    if (conv && !conv.disabled) { convidar(conv.dataset.convite, conv.dataset.codigo); return; }
     const el = ev.target.closest('[data-arena]');
     if (!el || el.disabled) return;
     const acao = el.dataset.arena, id = el.dataset.id;
@@ -135,5 +178,5 @@
     conectar(codigo, false);
   });
 
-  BL.arena = { tela };
+  BL.arena = { tela, botoesConvite, entrarPorConvite, convitePendente: () => convite };
 })();

@@ -222,6 +222,7 @@
     BL.desenhar(true);
     BL.vila.boasVindas();
     BL.batalha.verificar();
+    BL.arena.entrarPorConvite();
   }
 
   async function abrirConta(contaNova) {
@@ -253,13 +254,17 @@
     /* A entrada abre nas boas-vindas, que explicam o jogo e deixam jogar sem conta; o formulário
        de conta fica recolhido atrás do botão secundário. Com mensagem (sessão expirada), abre
        direto no formulário. */
+    const convidado = BL.arena.convitePendente();
     const tela = BL.el(
       '<div class="entrada"><div class="entrada-caixa">' + BL.mascote('acenando', 130) +
       '<h1 class="marca">feragacci</h1>' +
       '<div class="boas-vindas">' +
-      '<p class="apresentacao">Plante, colha, capture Feramons e suba na Arena. Direto no navegador, sem baixar nada.</p>' +
-      '<div class="chips entrada-chips"><span class="chip">🌽 Plante e colha</span><span class="chip">🐾 Capture Feramons</span><span class="chip">⚔️ Vença na Arena</span></div>' +
-      '<button type="button" class="botao verde grande visitante">▶ Jogar agora</button>' +
+      (convidado
+        ? '<p class="apresentacao"><b>Você foi desafiado!</b> Um amigo te espera na sala ' + convidado + ' para um duelo. Direto no navegador, sem baixar nada e sem criar conta.</p>' +
+          '<button type="button" class="botao verde grande visitante">Entrar na sala e duelar</button>'
+        : '<p class="apresentacao">Plante, colha, capture Feramons e suba na Arena. Direto no navegador, sem baixar nada.</p>' +
+          '<div class="chips entrada-chips"><span class="chip">🌽 Plante e colha</span><span class="chip">🐾 Capture Feramons</span><span class="chip">⚔️ Vença na Arena</span></div>' +
+          '<button type="button" class="botao verde grande visitante">▶ Jogar agora</button>') +
       '<button type="button" class="botao contorno abrir-conta">Já tenho conta · Criar conta</button>' +
       '<p class="miudo">Jogando sem conta, o progresso fica salvo neste navegador. Você pode criar a conta depois, sem perder a fazenda.</p>' +
       '</div>' +
