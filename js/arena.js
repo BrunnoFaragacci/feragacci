@@ -52,7 +52,9 @@
     const ladoAmigo = '<button type="button" class="arena-lado" data-arena="modo" data-id="amigo"><span aria-hidden="true">🤝</span><b>Amigo</b></button>';
     if (!b) return '<section class="arena-palco">' + cena(n) + '<div class="cartao centro">' + BL.mascote('comemorando', 110) + '<h2>Você venceu toda a Arena!</h2><p>Escolha qualquer adversário para uma revanche.</p></div><div class="arena-comando">' + ladoAuto + ladoAmigo + '</div>' + habilidades() + '</section>';
     return '<section class="arena-palco">' + cena(n) +
-      '<div class="arena-proximo" style="--el:' + D.ELEMENTOS[D.elementosDe(b.id)[0] || 'neutro'].cor + '"><b class="rival-nome">' + b.nome + '</b><div class="rival-carta"><span class="carta-nivel">Nível ' + b.nivel + '</span><span class="carta-retrato">' + S.personagem(b.id, b.nivel, 'surge') + '</span><b class="carta-nome">' + F.PERSONAGENS[b.id].nome + '</b></div></div>' +
+      '<div class="arena-proximo" style="--el:' + D.ELEMENTOS[D.elementosDe(b.id)[0] || 'neutro'].cor + '"><b class="rival-nome">' + b.nome + '</b>' +
+      (n === 0 && A.cansaco(BL.estado) ? '<p class="sub arena-cansaco">Bento está cansado: −' + A.cansaco(BL.estado) + '% de vida</p>' : '') +
+      '<div class="rival-carta"><span class="carta-nivel">Nível ' + b.nivel + '</span><span class="carta-retrato">' + S.personagem(b.id, b.nivel, 'surge') + '</span><b class="carta-nome">' + F.PERSONAGENS[b.id].nome + '</b></div></div>' +
       '<div class="arena-comando">' + ladoAuto + '<button type="button" class="duelar" data-arena="bot" data-id="' + n + '"><span aria-hidden="true">' + BL.icone('nav-batalhar') + '</span>Duelar</button>' + ladoAmigo + '</div>' + habilidades() + '</section>';
   }
 
