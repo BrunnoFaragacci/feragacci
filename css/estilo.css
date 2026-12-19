@@ -53,6 +53,7 @@ h3 { font-size: 1.05rem; font-weight: 900; margin: 0 0 .75rem; }
 }
 .botao:active:not(:disabled) { transform: translateY(4px); box-shadow: none; }
 .botao:disabled { background: var(--borda); color: var(--texto-fraco); box-shadow: none; }
+.botao.verde:not(:disabled) { background: var(--verde); box-shadow: 0 4px 0 var(--verde-escuro); }
 .botao.azul:not(:disabled) { background: var(--azul); box-shadow: 0 4px 0 var(--azul-escuro); }
 .botao.vermelho:not(:disabled) { background: var(--vermelho); box-shadow: 0 4px 0 var(--vermelho-escuro); }
 .botao.contorno:not(:disabled) { background: var(--superficie); color: var(--azul-texto); border: 2px solid var(--borda); box-shadow: 0 4px 0 var(--borda); }
@@ -165,6 +166,12 @@ h1.laranja { color: var(--laranja); }
 
 /* Entrada */
 body.na-entrada > .barra-lateral, body.na-entrada > .pagina { visibility: hidden; }
+.botao.grande { min-height: 60px; font-size: 1.1rem; }
+.boas-vindas, .conta-formulario { display: flex; flex-direction: column; gap: .8rem; }
+.boas-vindas[hidden], .conta-formulario[hidden] { display: none; }
+.apresentacao { margin: 0; font-size: 1.02rem; line-height: 1.45; }
+.entrada-chips { justify-content: center; margin: 0; }
+.entrada .miudo { margin: 0; font-size: .82rem; color: var(--texto-fraco); line-height: 1.4; }
 .entrada { position: fixed; inset: 0; z-index: 40; background: var(--fundo); overflow-y: auto; display: flex; padding: 1.2rem; }
 .entrada-caixa { width: 100%; max-width: 380px; margin: auto; display: flex; flex-direction: column; align-items: stretch; gap: .8rem; text-align: center; }
 .entrada-caixa > .mascote { align-self: center; flex: none; }

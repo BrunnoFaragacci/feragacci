@@ -100,20 +100,17 @@ body.na-fazenda .fazenda > .coluna-campo h1 { color: #fff6e0; text-shadow: 0 2px
   box-shadow: 0 0 0 3px var(--contorno), 0 22px 50px rgba(0, 0, 0, .5);
 }
 .entrada .marca { font-size: 2.8rem; line-height: 1.1; -webkit-text-stroke-width: 8px; }
-.entrada:has(form) .mascote { display: none; }
+.entrada.com-formulario .mascote { display: none; }
 .entrada input { background: var(--superficie); }
 .entrada .alternar button.ativa { background: var(--moldura); color: #fff6e0; }
-.entrada .botao.visitante:not(:disabled) {
-  background: linear-gradient(var(--placa-1), var(--placa-2)); color: var(--texto); border: 2px solid var(--placa-borda); box-shadow: 0 4px 0 var(--placa-borda); margin-bottom: 4px;
-}
 /* Telas largas: nome no céu, à esquerda, e quadro de acesso à direita. */
 @media (min-width: 1100px) {
-  .entrada:has(form) { background-position: 5% center; }
-  .entrada:has(form) .marca {
+  .entrada.com-formulario { background-position: 5% center; }
+  .entrada.com-formulario .marca {
     position: fixed; top: 5vh; left: 5vw; font-size: clamp(3.5rem, 11vh, 6rem); line-height: 1;
     -webkit-text-stroke-width: 14px; text-shadow: 0 9px 0 var(--contorno), 0 16px 28px rgba(0, 0, 0, .45);
   }
-  .entrada:has(form) .entrada-caixa { max-width: 345px; margin: auto 1vw auto auto; }
+  .entrada.com-formulario .entrada-caixa { max-width: 345px; margin: auto 1vw auto auto; }
 }
 
 /* ---------- Telas largas ---------- */
