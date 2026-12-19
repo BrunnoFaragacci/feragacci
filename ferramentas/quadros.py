@@ -28,8 +28,10 @@ VIDEOS = {
     'harpia': {'arquivo': 'gaviao-real-2.mp4', 'andar': (0.0, 1.9), 'golpe': [(3.95, 4.75), (5.55, 5.9)], 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
     # Boitatá (Google Flow): ondula no lugar e, no golpe, sopra fogo.
     'boitata': {'arquivo': 'boitata.mp4', 'andar': (0.0, 4.7), 'golpe': (4.85, 6.0), 'parado': 0.0, 'chave': 'rosa', 'aparar': False, 'corpo': 168, **FLUIDO},
-    # Google Flow: o golpe junta trechos que saltam o risco da garra, o clarão na borda e o rastro rosado da espada.
-    'onca': {'arquivo': 'onca.mp4', 'andar': (0.0, 4.0), 'golpe': [(4.5, 4.95), (5.07, 5.6)], 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
+    # Onça Noturna refeita em 19/12/2026 (vídeo novo em fundo magenta, armadura com filetes
+    # dourados e aura violeta; aprovada por Brunno). Medida pela altura; a duração do golpe
+    # em js/animacoes.js foi acelerada à mão para 1150 ms (o trecho do vídeo tem 1,8 s).
+    'onca': {'arquivo': 'onca.mp4', 'andar': (0.0, 2.4), 'golpe': (4.8, 6.6), 'parado': 8.0, 'aparar': False, 'por_altura': True, **FLUIDO},
     'jacare': {'arquivo': 'jacare.mp4', 'andar': (0.0, 4.0), 'golpe': (4.35, 5.45), 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
     'mico': {'arquivo': 'mico.mp4', 'andar': (2.7, 3.95), 'golpe': [(4.2, 4.75), (5.4, 5.65)], 'parado': 3.73, 'chave': 'rosa', 'aparar': False, **FLUIDO},
     'guara': {'arquivo': 'lobo-guara.mp4', 'andar': (0.0, 4.0), 'golpe': [(4.55, 5.12), (5.33, 5.8)], 'parado': 0.0, 'chave': 'rosa', 'aparar': False, **FLUIDO},
